@@ -29,6 +29,7 @@ import { parseLocalDate, toLocalDateString } from '../../utils/circadian.ts';
 import { downloadFile } from '../../lib/backup.ts';
 import { logsToCsv } from '../../lib/csv.ts';
 import { useCssColors } from '../../hooks/useCssColors.ts';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.ts';
 import { StorageChip, type StorageStatus } from '../StorageChip.tsx';
 import { Badge, Button, Card, EmptyState, Icon, PageHeader, PageTitle, StatCard, inputClass } from '../ui.tsx';
 import { DoctorCartoon } from '../illustrations/HealthIllustrations.tsx';
@@ -215,9 +216,9 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ user, logs, today, sto
     muted: '--lt-muted',
     grid: '--lt-chart-grid',
     card: '--lt-card',
-    warn: '--lt-warn',
-    ok: '--lt-ok',
+    bio2: '--lt-bio-2',
   });
+  const reduced = usePrefersReducedMotion();
 
   const [period, setPeriod] = useState<FilterPeriod>('30d');
   const [query, setQuery] = useState('');
@@ -306,7 +307,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ user, logs, today, sto
                   setPeriod(e.target.value as FilterPeriod);
                   setPage(1);
                 }}
-                className={`${inputClass} min-w-[210px] text-xs uppercase tracking-wider font-semibold`}
+                className={`${inputClass} w-full sm:w-auto sm:min-w-[210px] text-xs uppercase tracking-wider font-semibold`}
               >
                 {(Object.keys(t.periods) as FilterPeriod[]).map((p) => (
                   <option key={p} value={p}>
@@ -329,9 +330,9 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ user, logs, today, sto
 
   if (logs.length === 0) {
     return (
-      <div className="flex flex-col w-full pb-16">
+      <div className="flex flex-col w-full pb-16 motion-safe:animate-page">
         {header}
-        <div className="max-w-[1440px] mx-auto w-full px-4 md:px-8 lg:px-12 py-8">
+        <div className="max-w-[1440px] mx-auto w-full px-4 md:px-8 lg:px-12 pb-8">
           <EmptyState
             icon="history"
             art={<DoctorCartoon className="w-full h-auto max-h-56" />}
@@ -349,9 +350,9 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ user, logs, today, sto
   }
 
   return (
-    <div className="flex flex-col w-full pb-16">
+    <div className="flex flex-col w-full pb-16 motion-safe:animate-page">
       {header}
-      <div className="max-w-[1440px] mx-auto w-full px-4 md:px-8 lg:px-12 py-8 space-y-8">
+      <div className="max-w-[1440px] mx-auto w-full px-4 md:px-8 lg:px-12 pb-8 space-y-6 lg:space-y-8">
         {periodLogs.length === 0 ? (
           <EmptyState
             icon="event_busy"
@@ -365,27 +366,42 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ user, logs, today, sto
           />
         ) : (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              <StatCard label={t.consistency} value={s.consistency !== null ? `${s.consistency}/100` : '—'}>
-                <p className="text-xs text-muted">
-                  {s.consistency !== null ? t.consistencyNote(s.bedtimeSdMin, s.wakeSdMin) : c.needTwoEntries}
-                </p>
-              </StatCard>
-              <StatCard label={t.avgDuration} accent="bg-brand-3" value={formatDuration(s.avgDurationMin, lang)}>
-                <p className="text-xs text-muted">{c.cycles(formatNumber(s.avgCycles, lang))}</p>
-              </StatCard>
-              <StatCard label={t.avgLatency} accent="bg-warn" value={`${s.avgLatency} ${c.minutes}`}>
-                <p className={`text-xs ${s.avgLatency <= 20 ? 'text-ok' : 'text-warn'}`}>{t.latencyIdeal}</p>
-              </StatCard>
-              <StatCard label={t.optimalRate} accent="bg-ok" value={`${Math.round(s.optimalRate * 100)}%`}>
-                <p className="text-xs text-muted">{t.optimalNote(s.optimalCount, s.count)}</p>
-              </StatCard>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+              <div className="reveal *:h-full">
+                <StatCard label={t.consistency} value={s.consistency !== null ? `${s.consistency}/100` : '—'}>
+                  <p className="text-xs text-muted">
+                    {s.consistency !== null ? t.consistencyNote(s.bedtimeSdMin, s.wakeSdMin) : c.needTwoEntries}
+                  </p>
+                </StatCard>
+              </div>
+              <div className="reveal *:h-full">
+                <StatCard label={t.avgDuration} accent="bg-brand-3" value={formatDuration(s.avgDurationMin, lang)}>
+                  <p className="text-xs text-muted">{c.cycles(formatNumber(s.avgCycles, lang))}</p>
+                </StatCard>
+              </div>
+              <div className="reveal *:h-full">
+                <StatCard label={t.avgLatency} accent="bg-bio-2" value={`${s.avgLatency} ${c.minutes}`}>
+                  <p className={`text-xs ${s.avgLatency <= 20 ? 'text-ok' : 'text-warn'}`}>{t.latencyIdeal}</p>
+                </StatCard>
+              </div>
+              <div className="reveal *:h-full">
+                <StatCard label={t.optimalRate} accent="bg-circadian" value={`${Math.round(s.optimalRate * 100)}%`}>
+                  <p className="text-xs text-muted">{t.optimalNote(s.optimalCount, s.count)}</p>
+                </StatCard>
+              </div>
             </div>
 
-            <Card className="p-6">
-              <h2 className="font-sans text-lg font-bold text-ink">{t.trendTitle}</h2>
-              <p className="text-xs text-muted mb-4">{t.trendDesc(formatNumber(user.targetSleepHours, lang))}</p>
-              <div className="h-80 w-full" role="img" aria-label={`${t.trendTitle}: ${chartData.length}`}>
+            <Card className="reveal p-5 sm:p-6">
+              <div className="flex items-start gap-3 mb-4">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-soft border border-line text-brand" aria-hidden="true">
+                  <Icon name="bar_chart" className="text-[18px]" />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="font-sans text-lg font-bold text-ink leading-tight">{t.trendTitle}</h2>
+                  <p className="text-xs text-muted mt-0.5">{t.trendDesc(formatNumber(user.targetSleepHours, lang))}</p>
+                </div>
+              </div>
+              <div className="h-72 sm:h-80 w-full" role="img" aria-label={`${t.trendTitle}: ${chartData.length}`}>
                 <ResponsiveContainer width="100%" height="100%">
                   <ComposedChart data={chartData} margin={{ top: 20, right: 10, left: -15, bottom: 5 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={colors.grid} vertical={false} />
@@ -408,25 +424,35 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ user, logs, today, sto
                       strokeDasharray="4 4"
                       label={{ value: `${t.trendTarget} ${user.targetSleepHours}${c.hoursShort}`, fill: colors.brand, fontSize: 11, position: 'insideTopLeft' }}
                     />
-                    <Bar dataKey="clean" name={t.trendSeries} maxBarSize={40} fill={colors.brand2} isAnimationActive={false}>
+                    <Bar dataKey="clean" name={t.trendSeries} maxBarSize={40} radius={[6, 6, 0, 0]} fill={colors.brand2} isAnimationActive={!reduced} animationDuration={700}>
                       {chartData.map((d) => (
                         <Cell key={d.id} fill={d.optimal ? colors.brand2 : colors.brand3} fillOpacity={d.optimal ? 1 : 0.6} />
                       ))}
                     </Bar>
-                    <Line type="monotone" dataKey="avg" name={t.trendAvg} stroke={colors.ink} strokeWidth={2} dot={false} isAnimationActive={false} />
+                    <Line type="monotone" dataKey="avg" name={t.trendAvg} stroke={colors.ink} strokeWidth={2} dot={false} isAnimationActive={!reduced} animationDuration={900} />
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
             </Card>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Card className="p-6">
-                <h2 className="font-sans text-lg font-bold text-ink">{t.windowTitle}</h2>
-                <p className="text-xs text-muted mb-4">{t.windowDesc(rec.bedtime, tzLabel)}</p>
-                <div className="relative">
+              <Card className="reveal p-5 sm:p-6">
+                <div className="flex items-start gap-3 mb-4">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-soft border border-line text-brand" aria-hidden="true">
+                    <Icon name="bedtime" className="text-[18px]" />
+                  </span>
+                  <div className="min-w-0">
+                    <h2 className="font-sans text-lg font-bold text-ink leading-tight">{t.windowTitle}</h2>
+                    <p className="text-xs text-muted mt-0.5">{t.windowDesc(rec.bedtime, tzLabel)}</p>
+                  </div>
+                </div>
+                {/* --d: date column, --v: deviation column; the target line and the axis use the same widths */}
+                <div className="relative [--d:4.75rem] [--v:3.25rem] sm:[--d:6rem] sm:[--v:4rem]">
                   <div
-                    className="absolute top-0 bottom-6 w-0.5 bg-brand/60 z-10"
-                    style={{ left: `calc(6.5rem + (100% - 11rem) * ${positionOnWindow(rec.bedtime, '20:00', 14 * 60)})` }}
+                    className="absolute top-0 bottom-6 w-0.5 rounded-full bg-circadian/70 z-10"
+                    style={{
+                      left: `calc(var(--d) + 0.5rem + (100% - var(--d) - var(--v) - 1rem) * ${positionOnWindow(rec.bedtime, '20:00', 14 * 60)})`,
+                    }}
                     aria-hidden="true"
                   ></div>
                   <ul className="space-y-2">
@@ -436,26 +462,26 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ user, logs, today, sto
                       const dev = bedtimeDeviation(row.bedtime, rec.bedtime);
                       return (
                         <li key={row.id} className="flex items-center gap-2">
-                          <span className="w-24 text-xs text-muted shrink-0">{formatDate(row.date, lang, 'dayMonth')}</span>
-                          <div className="flex-1 h-7 rounded-lg overflow-hidden bg-soft relative">
+                          <span className="w-(--d) text-xs text-muted shrink-0 truncate">{formatDate(row.date, lang, 'dayMonth')}</span>
+                          <div className="flex-1 min-w-0 h-7 rounded-lg overflow-hidden bg-soft relative">
                             <div
-                              className={`absolute inset-y-0 border flex items-center justify-between px-1.5 text-[10px] font-semibold ${
+                              className={`absolute inset-y-0 rounded-md border flex items-center justify-between px-1.5 text-[10px] font-semibold tabular-nums ${
                                 Math.abs(dev) <= 30 ? 'bg-brand-2/20 border-brand-2 text-ink' : 'bg-warn-bg border-warn text-ink'
                               }`}
                               style={{ left: `${left * 100}%`, width: `${Math.max(0.05, right - left) * 100}%` }}
                             >
-                              <span>{row.bedtime}</span>
-                              <span>{row.wakeTime}</span>
+                              <span className="hidden sm:inline">{row.bedtime}</span>
+                              <span className="hidden sm:inline">{row.wakeTime}</span>
                             </div>
                           </div>
-                          <span className={`w-16 text-right text-xs shrink-0 ${Math.abs(dev) <= 30 ? 'text-ink' : 'text-warn font-semibold'}`}>
+                          <span className={`w-(--v) text-right text-xs shrink-0 tabular-nums ${Math.abs(dev) <= 30 ? 'text-ink' : 'text-warn font-semibold'}`}>
                             {t.windowDev(dev)}
                           </span>
                         </li>
                       );
                     })}
                   </ul>
-                  <div className="flex justify-between text-[10px] text-subtle font-mono mt-2 ml-[6.5rem] mr-[4.5rem]" aria-hidden="true">
+                  <div className="flex justify-between text-[10px] text-subtle font-mono mt-2 ml-[calc(var(--d)+0.5rem)] mr-[calc(var(--v)+0.5rem)]" aria-hidden="true">
                     <span>20:00</span>
                     <span>00:00</span>
                     <span>04:00</span>
@@ -464,9 +490,16 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ user, logs, today, sto
                 </div>
               </Card>
 
-              <Card className="p-6">
-                <h2 className="font-sans text-lg font-bold text-ink">{t.hygieneTitle}</h2>
-                <p className="text-xs text-muted mb-4">{t.hygieneDesc}</p>
+              <Card className="reveal p-5 sm:p-6">
+                <div className="flex items-start gap-3 mb-4">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-soft border border-line text-brand" aria-hidden="true">
+                    <Icon name="nights_stay" className="text-[18px]" />
+                  </span>
+                  <div className="min-w-0">
+                    <h2 className="font-sans text-lg font-bold text-ink leading-tight">{t.hygieneTitle}</h2>
+                    <p className="text-xs text-muted mt-0.5">{t.hygieneDesc}</p>
+                  </div>
+                </div>
                 {hasImpact ? (
                   <div className="h-72 w-full" role="img" aria-label={t.hygieneTitle}>
                     <ResponsiveContainer width="100%" height="100%">
@@ -482,8 +515,8 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ user, logs, today, sto
                           }}
                         />
                         <Legend wrapperStyle={{ fontSize: 12, color: colors.muted }} />
-                        <Bar dataKey="with" name={t.withHabit} fill={colors.ok} maxBarSize={14} isAnimationActive={false} />
-                        <Bar dataKey="without" name={t.withoutHabit} fill={colors.warn} maxBarSize={14} isAnimationActive={false} />
+                        <Bar dataKey="with" name={t.withHabit} fill={colors.bio2} maxBarSize={14} radius={[0, 4, 4, 0]} isAnimationActive={!reduced} animationDuration={700} />
+                        <Bar dataKey="without" name={t.withoutHabit} fill={colors.brand3} maxBarSize={14} radius={[0, 4, 4, 0]} isAnimationActive={!reduced} animationDuration={700} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -496,10 +529,15 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ user, logs, today, sto
         )}
 
         <Card className="overflow-hidden">
-          <div className="p-6 border-b border-line flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <h2 className="font-sans text-lg font-bold text-ink">{t.tableTitle}</h2>
-              <p className="text-xs text-muted">{t.tableCount(filtered.length)}</p>
+          <div className="p-5 sm:p-6 border-b border-line flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-soft border border-line text-brand" aria-hidden="true">
+                <Icon name="table_rows" className="text-[18px]" />
+              </span>
+              <div className="min-w-0">
+                <h2 className="font-sans text-lg font-bold text-ink leading-tight">{t.tableTitle}</h2>
+                <p className="text-xs text-muted mt-0.5">{t.tableCount(filtered.length)}</p>
+              </div>
             </div>
             <div className="relative w-full md:w-80">
               <label htmlFor="history-search" className="sr-only">
@@ -519,37 +557,43 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ user, logs, today, sto
               />
             </div>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-soft border-b border-line text-xs uppercase tracking-wider text-subtle">
-                  <th scope="col" className="py-3 px-6">{t.colDate}</th>
-                  <th scope="col" className="py-3 px-6">{t.colTimes}</th>
-                  <th scope="col" className="py-3 px-6">{t.colDuration}</th>
-                  <th scope="col" className="py-3 px-6">{t.colCycles}</th>
-                  <th scope="col" className="py-3 px-6">{t.colFresh}</th>
-                  <th scope="col" className="py-3 px-6">{t.colNotes}</th>
-                  <th scope="col" className="py-3 px-6 text-right">{t.colActions}</th>
+          <div className="md:overflow-x-auto">
+            <table role="table" className="rtable w-full text-left border-collapse">
+              <thead role="rowgroup">
+                <tr role="row" className="bg-soft border-b border-line text-xs uppercase tracking-wider text-subtle">
+                  <th role="columnheader" scope="col" className="py-3 px-6">{t.colDate}</th>
+                  <th role="columnheader" scope="col" className="py-3 px-6">{t.colTimes}</th>
+                  <th role="columnheader" scope="col" className="py-3 px-6">{t.colDuration}</th>
+                  <th role="columnheader" scope="col" className="py-3 px-6">{t.colCycles}</th>
+                  <th role="columnheader" scope="col" className="py-3 px-6">{t.colFresh}</th>
+                  <th role="columnheader" scope="col" className="py-3 px-6">{t.colNotes}</th>
+                  <th role="columnheader" scope="col" className="py-3 px-6 text-right">{t.colActions}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line text-xs">
+              <tbody role="rowgroup" className="divide-y divide-line text-xs">
                 {pageLogs.map((entry) => {
                   const dateLabel = formatDate(entry.date, lang, 'medium');
                   return (
-                    <tr key={entry.id} className="hover:bg-soft/50 align-top">
-                      <td className="py-4 px-6 font-semibold text-ink whitespace-nowrap">{dateLabel}</td>
-                      <td className="py-4 px-6 font-mono text-muted whitespace-nowrap">
+                    <tr role="row" key={entry.id} className="hover:bg-soft/50 align-top transition-colors">
+                      <td role="cell" data-label={t.colDate} className="rtable-title py-4 px-6 font-semibold text-ink whitespace-nowrap">
+                        {dateLabel}
+                      </td>
+                      <td role="cell" data-label={t.colTimes} className="py-4 px-6 font-mono text-muted whitespace-nowrap">
                         {entry.bedtime} – {entry.wakeTime}
                       </td>
-                      <td className="py-4 px-6 font-bold text-ink whitespace-nowrap">{formatDuration(entry.durationMinutes, lang)}</td>
-                      <td className="py-4 px-6 whitespace-nowrap">
+                      <td role="cell" data-label={t.colDuration} className="py-4 px-6 font-bold text-ink whitespace-nowrap tabular-nums">
+                        {formatDuration(entry.durationMinutes, lang)}
+                      </td>
+                      <td role="cell" data-label={t.colCycles} className="py-4 px-6 whitespace-nowrap">
                         <Badge tone={entry.isOptimal ? 'brand' : 'warn'}>{cycleLabel(entry.cyclesCount, entry.cleanSleepMinutes, lang)}</Badge>
                       </td>
-                      <td className="py-4 px-6 text-ink whitespace-nowrap">
+                      <td role="cell" data-label={t.colFresh} className="py-4 px-6 text-ink whitespace-nowrap">
                         {entry.freshnessScore}/5 · {c.freshness[entry.freshnessScore]?.title}
                       </td>
-                      <td className="py-4 px-6 text-muted max-w-xs">{entry.subjectiveNotes || '—'}</td>
-                      <td className="py-4 px-6 text-right whitespace-nowrap">
+                      <td role="cell" data-label={t.colNotes} className="rtable-wide py-4 px-6 text-muted max-w-xs">
+                        {entry.subjectiveNotes || '—'}
+                      </td>
+                      <td role="cell" className="rtable-actions py-4 px-6 text-right whitespace-nowrap">
                         <div className="inline-flex gap-1">
                           <button
                             type="button"
@@ -575,8 +619,8 @@ export const HistoryView: React.FC<HistoryViewProps> = ({ user, logs, today, sto
                   );
                 })}
                 {pageLogs.length === 0 && (
-                  <tr>
-                    <td colSpan={7} className="py-12 text-center text-muted">
+                  <tr role="row">
+                    <td role="cell" colSpan={7} className="rtable-wide py-12 text-center text-muted">
                       {t.noMatch}
                     </td>
                   </tr>

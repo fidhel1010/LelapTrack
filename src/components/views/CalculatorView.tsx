@@ -158,7 +158,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({ user, today, sto
   };
 
   return (
-    <div className="flex flex-col w-full pb-16">
+    <div className="flex flex-col w-full pb-16 motion-safe:animate-page">
       <PageHeader
         icon="calculate"
         trail={['LelapTrack', t.trail]}
@@ -173,8 +173,8 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({ user, today, sto
         art={<SleepingPatientCartoon className="h-36 w-auto" />}
       />
 
-      <div className="max-w-[1440px] mx-auto w-full px-4 md:px-8 lg:px-12 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <Card className="lg:col-span-4 p-6 space-y-6">
+      <div className="max-w-[1440px] mx-auto w-full px-4 md:px-8 lg:px-12 pb-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <Card className="lg:col-span-4 lg:sticky lg:top-28 p-5 sm:p-6 space-y-6 motion-safe:animate-rise">
           <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-soft border border-line" role="tablist">
             {(['wake', 'sleep'] as const).map((m) => (
               <button
@@ -183,10 +183,11 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({ user, today, sto
                 role="tab"
                 aria-selected={mode === m}
                 onClick={() => switchMode(m)}
-                className={`p-3 rounded-xl text-xs leading-tight font-bold uppercase tracking-wider transition-colors ${
-                  mode === m ? 'bg-brand-2 text-white shadow-sm' : 'text-muted hover:text-ink hover:bg-soft-2'
+                className={`p-3 rounded-xl text-xs leading-tight font-bold uppercase tracking-wider transition-[background-color,color,box-shadow] duration-200 flex flex-col items-center gap-1.5 ${
+                  mode === m ? 'bg-brand-2 text-white shadow-[0_10px_22px_-14px_var(--lt-brand-2)]' : 'text-muted hover:text-ink hover:bg-soft-2'
                 }`}
               >
+                <Icon name={m === 'wake' ? 'alarm' : 'bedtime'} filled={mode === m} className="text-[20px]" />
                 {m === 'wake' ? t.modeWake : t.modeSleep}
               </button>
             ))}
@@ -198,7 +199,7 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({ user, today, sto
               type="time"
               value={time}
               onChange={(e) => e.target.value && setTime(e.target.value)}
-              className={`${inputClass} h-14 text-2xl font-display font-bold`}
+              className={`${inputClass} h-14 text-2xl font-display font-bold tabular-nums`}
             />
           </Field>
 
@@ -227,15 +228,21 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({ user, today, sto
             />
           </Field>
 
-          <div className="p-4 rounded-xl bg-soft border border-line text-xs text-muted space-y-2">
-            <h2 className="font-bold text-ink uppercase tracking-wider">{t.howTitle}</h2>
+          <div className="p-4 rounded-2xl bg-soft border border-line text-xs text-muted space-y-2">
+            <h2 className="font-bold text-ink uppercase tracking-wider flex items-center gap-2">
+              <Icon name="function" className="text-[16px] text-brand" />
+              {t.howTitle}
+            </h2>
             <p className="font-mono text-[11px] text-ink">{mode === 'wake' ? t.howWake : t.howSleep}</p>
             <p className="leading-relaxed">{t.howNote}</p>
           </div>
         </Card>
 
         <section className="lg:col-span-8 space-y-4" aria-live="polite">
-          <h2 className="font-display text-xl font-bold text-ink">
+          <h2 className="font-display text-lg sm:text-xl font-bold text-ink flex items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-soft border border-line text-brand" aria-hidden="true">
+              <Icon name={mode === 'wake' ? 'bedtime' : 'wb_twilight'} className="text-[18px]" />
+            </span>
             {mode === 'wake' ? t.resultsWake(time, tzLabel) : t.resultsSleep(time, tzLabel)}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -243,8 +250,15 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({ user, today, sto
               const highlighted = rec.cycles === targetCycles;
               const level = t.levels[rec.cycles];
               return (
-                <Card key={rec.cycles} className={`p-6 flex flex-col gap-3 ${highlighted ? 'border-2 border-brand-2' : ''}`}>
-                  <div className="flex items-center justify-between gap-2">
+                <Card
+                  key={rec.cycles}
+                  interactive
+                  className={`reveal relative overflow-hidden p-5 sm:p-6 flex flex-col gap-3 ${highlighted ? 'beam border-brand-2/40' : ''}`}
+                >
+                  {highlighted && (
+                    <div aria-hidden="true" className="pointer-events-none absolute -right-14 -top-16 h-44 w-44 rounded-full bg-circadian/15 blur-3xl"></div>
+                  )}
+                  <div className="relative flex items-center justify-between gap-2">
                     <Badge tone={rec.cycles === 3 ? 'danger' : rec.cycles === 4 ? 'warn' : 'brand'}>{level.tag}</Badge>
                     {highlighted && (
                       <Badge tone="ok">
@@ -253,20 +267,31 @@ export const CalculatorView: React.FC<CalculatorViewProps> = ({ user, today, sto
                       </Badge>
                     )}
                   </div>
-                  <div>
+                  <div className="relative">
                     <span className="text-[11px] uppercase tracking-wider text-subtle font-semibold">
                       {mode === 'wake' ? t.goToBed : t.wakeUp}
                     </span>
-                    <div className="font-display text-4xl font-extrabold text-ink">
+                    <div className="font-display text-4xl font-extrabold text-ink tabular-nums">
                       {rec.timeString} <span className="text-sm font-medium text-muted">{tzLabel}</span>
                     </div>
                   </div>
-                  <p className="text-sm font-semibold text-brand">
+                  {/* time to fall asleep, then one segment per 90-minute cycle */}
+                  <div className="relative flex items-center gap-1 h-2.5" aria-hidden="true">
+                    {latency > 0 && <span className="h-full rounded-full bg-line-strong" style={{ flex: `${latency} 0 0` }}></span>}
+                    {Array.from({ length: rec.cycles }, (_, i) => (
+                      <span
+                        key={i}
+                        className="h-full rounded-full bg-linear-to-r from-bio-2 to-circadian"
+                        style={{ flex: '90 0 0', opacity: 0.55 + ((i + 1) / rec.cycles) * 0.45 }}
+                      ></span>
+                    ))}
+                  </div>
+                  <p className="relative text-sm font-semibold text-brand">
                     {c.cycles(String(rec.cycles))} · {t.sleepFor(formatDuration(rec.totalDurationMinutes, lang))} (
                     {formatNumber(rec.durationHours, lang)} {c.hoursShort})
                   </p>
-                  <p className="text-xs text-muted leading-relaxed flex-1">{level.body}</p>
-                  <div className="flex gap-2 pt-2 border-t border-line">
+                  <p className="relative text-xs text-muted leading-relaxed flex-1">{level.body}</p>
+                  <div className="relative flex flex-wrap gap-2 pt-3 border-t border-line">
                     <Button size="sm" icon="notifications" onClick={() => remind(rec.timeString)}>
                       {t.remind}
                     </Button>

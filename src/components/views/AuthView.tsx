@@ -5,6 +5,7 @@ import { common } from '../../i18n/common.ts';
 import * as cloud from '../../lib/cloud.ts';
 import { StorageChip, type StorageStatus } from '../StorageChip.tsx';
 import { Button, Card, Field, Icon, PageHeader, PageTitle, inputClass } from '../ui.tsx';
+import { AuthAside } from '../auth/AuthAside.tsx';
 
 const id = {
   trail: 'Akun',
@@ -168,7 +169,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ storage, session, onSignedIn
   };
 
   const shell = (children: React.ReactNode) => (
-    <div className="flex flex-col w-full pb-16">
+    <div className="flex flex-col w-full pb-16 motion-safe:animate-page">
       <PageHeader
         icon="cloud_sync"
         trail={['LelapTrack', t.trail]}
@@ -177,13 +178,16 @@ export const AuthView: React.FC<AuthViewProps> = ({ storage, session, onSignedIn
         backLabel={c.back}
       />
       <PageTitle kicker={t.kicker} title={t.title} description={t.description} />
-      <div className="max-w-xl mx-auto w-full px-4 py-8">{children}</div>
+      <div className="max-w-[1440px] mx-auto w-full px-4 md:px-8 lg:px-12 pb-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div className="lg:col-span-7 motion-safe:animate-rise">{children}</div>
+        <AuthAside cloud={cloud.cloudEnabled} className="lg:col-span-5 lg:sticky lg:top-28 motion-safe:animate-rise [animation-delay:90ms]" />
+      </div>
     </div>
   );
 
   if (!cloud.cloudEnabled) {
     return shell(
-      <Card className="p-8 space-y-4">
+      <Card className="p-6 sm:p-8 space-y-4">
         <div className="flex items-center gap-3">
           <Icon name="smartphone" className="text-[28px] text-brand" />
           <h2 className="font-display text-xl font-bold text-ink">{t.disabledTitle}</h2>
@@ -199,7 +203,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ storage, session, onSignedIn
 
   if (session) {
     return shell(
-      <Card className="p-8 space-y-5">
+      <Card className="p-6 sm:p-8 space-y-5">
         <div className="flex items-center gap-3">
           <Icon name="cloud_done" className="text-[28px] text-ok" />
           <h2 className="font-display text-xl font-bold text-ink break-all">{t.signedInAs(session.user.username)}</h2>
@@ -239,7 +243,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ storage, session, onSignedIn
   }
 
   return shell(
-    <Card className="p-8 space-y-6">
+    <Card className="p-6 sm:p-8 space-y-6">
       <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-soft border border-line" role="tablist">
         {(['login', 'register'] as const).map((m) => (
           <button

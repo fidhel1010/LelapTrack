@@ -1,6 +1,7 @@
 /**
  * LelapTrack API: accounts (username + password), sessions in an httpOnly cookie, and each
- * user's profile and sleep logs. Every data query is scoped to the signed-in user's id.
+ * user's profile and sleep logs. Every data query is scoped to the signed-in user's id
+ * (except admin endpoints which require role = 'admin').
  * Run with `docker compose up` (see docker-compose.yml). The `migrate` service prepares the
  * schema first; this process connects as the restricted lelaptrack_api role and runs no DDL.
  */
@@ -27,16 +28,12 @@ interface User {
   id: string;
   username: string;
   displayName: string;
+  role: 'user' | 'admin';
 }
 
 type Handler = (req: Request) => Promise<Response>;
 
 const json = (data: unknown, init?: ResponseInit) => Response.json(data, init);
-
-/**
- * JSON goes to Postgres as text and is cast to jsonb in SQL (`${JSON.stringify(x)}::text::jsonb`);
- * a bare `::jsonb` makes the driver send it as a JSON string, which would be stored double-encoded.
- */
 
 /** Turns thrown HttpErrors into JSON responses and hides other errors from the client. */
 const handle =
@@ -51,11 +48,6 @@ const handle =
     }
   };
 
-/**
- * Changes must carry a header a plain HTML form or a cross-site page cannot add without
- * the browser asking this API first (which it never allows), so another site cannot act
- * with the user's cookie.
- */
 function requireAppHeader(req: Request) {
   if (req.headers.get('x-lelaptrack') !== '1') throw new HttpError(403, 'forbidden', 'Missing X-LelapTrack header');
 }
@@ -72,15 +64,21 @@ async function currentUser(req: Request): Promise<User | null> {
   const token = readToken(req);
   if (!token) return null;
   const [row] = await sql`
-    select u.id, u.username, u.display_name
+    select u.id, u.username, u.display_name, u.role
     from sessions s join users u on u.id = s.user_id
     where s.token_hash = ${hashToken(token)} and s.expires_at > now()`;
-  return row ? { id: row.id, username: row.username, displayName: row.display_name } : null;
+  return row ? { id: row.id, username: row.username, displayName: row.display_name, role: row.role } : null;
 }
 
 async function requireUser(req: Request): Promise<User> {
   const user = await currentUser(req);
   if (!user) throw new HttpError(401, 'not_signed_in', 'Sign in first');
+  return user;
+}
+
+async function requireAdmin(req: Request): Promise<User> {
+  const user = await requireUser(req);
+  if (user.role !== 'admin') throw new HttpError(403, 'forbidden', 'Admin only');
   return user;
 }
 
@@ -117,9 +115,9 @@ const server = Bun.serve({
           insert into users (username, password_hash, display_name)
           values (${username}, ${hash}, ${displayName || username})
           on conflict (username) do nothing
-          returning id, username, display_name`;
+          returning id, username, display_name, role`;
         if (!row) throw new HttpError(409, 'user_already_exists');
-        return startSession({ id: row.id, username: row.username, displayName: row.display_name });
+        return startSession({ id: row.id, username: row.username, displayName: row.display_name, role: row.role });
       }),
     },
 
@@ -128,7 +126,7 @@ const server = Bun.serve({
         requireAppHeader(req);
         const { username, password } = parseCredentials(await body(req), false);
         if (isLockedOut(username)) throw new HttpError(429, 'rate_limited', 'Too many attempts, try again later');
-        const [row] = await sql`select id, username, display_name, password_hash from users where username = ${username}`;
+        const [row] = await sql`select id, username, display_name, role, password_hash from users where username = ${username}`;
         const ok = await Bun.password.verify(password, row?.password_hash ?? dummyHash);
         if (!row || !ok) {
           recordFailure(username);
@@ -136,7 +134,7 @@ const server = Bun.serve({
         }
         clearFailures(username);
         await sql`delete from sessions where expires_at < now()`;
-        return startSession({ id: row.id, username: row.username, displayName: row.display_name });
+        return startSession({ id: row.id, username: row.username, displayName: row.display_name, role: row.role });
       }),
     },
 
@@ -229,6 +227,23 @@ const server = Bun.serve({
             where user_id = ${user.id} and id in (select jsonb_array_elements_text(${JSON.stringify(ids)}::text::jsonb))`;
         }
         return json({ ok: true });
+      }),
+    },
+
+    '/api/admin/overview': {
+      GET: handle(async (req) => {
+        await requireAdmin(req);
+        const users = await sql`
+          select id, username, display_name, role, created_at
+          from users
+          order by created_at desc`;
+        const logs = await sql`
+          select l.user_id, u.username, l.id, l.entry_date, l.data, l.updated_at
+          from sleep_logs l
+          join users u on u.id = l.user_id
+          order by l.updated_at desc
+          limit 50`;
+        return json({ users, logs });
       }),
     },
 

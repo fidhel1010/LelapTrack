@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useStat
 import { SleepLogEntry, ToastType, UserProfile } from './types/index.ts';
 import { Navbar } from './components/Navbar.tsx';
 import { Footer } from './components/Footer.tsx';
+import { BackdropScene, BackdropSky } from './components/illustrations/Backdrops.tsx';
 import { ToastContainer, ToastMessage } from './components/Toast.tsx';
 import { LocaleProvider, formatDate, formatDuration } from './i18n/context.tsx';
 import { appText } from './i18n/app.ts';
@@ -435,7 +436,8 @@ export default function App() {
 
         {/* Content column: clears the xl sidebar and, on phones, the bottom tab bar. */}
         <div className="flex-1 flex flex-col xl:pl-72 print:pl-0 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
-          <main id="main" tabIndex={-1} className="w-full pt-16 sm:pt-20 flex-1 flex flex-col">
+          <main id="main" tabIndex={-1} className="relative isolate w-full pt-16 sm:pt-20 flex-1 flex flex-col">
+            <BackdropSky tab={tab} />
             <Suspense
               fallback={
                 <div className="flex-1 flex items-center justify-center py-24 text-sm text-muted" role="status">
@@ -503,6 +505,7 @@ export default function App() {
                 />
               )}
             </Suspense>
+            <BackdropScene tab={tab} />
           </main>
 
           <Footer />

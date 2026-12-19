@@ -373,7 +373,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap gap-2 shrink-0">
+        <div className="flex flex-wrap gap-2 max-w-full">
           <button
             type="button"
             onClick={() => onSetReminder('circadianBedtimeWindow', !reminderOn)}
@@ -801,30 +801,30 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     </Button>
                   </div>
                   <div className="md:overflow-x-auto">
-                    <table className="rtable w-full text-left border-collapse">
-                      <thead>
-                        <tr className="bg-soft border-b border-line text-xs uppercase tracking-wider text-subtle">
-                          <th scope="col" className="py-3 px-6">{t.colDate}</th>
-                          <th scope="col" className="py-3 px-6">{t.colBed}</th>
-                          <th scope="col" className="py-3 px-6">{t.colWake}</th>
-                          <th scope="col" className="py-3 px-6">{t.colDuration}</th>
-                          <th scope="col" className="py-3 px-6">{t.colCycles}</th>
-                          <th scope="col" className="py-3 px-6">{t.colFresh}</th>
-                          <th scope="col" className="py-3 px-6 text-right">{t.colStatus}</th>
+                    <table role="table" className="rtable w-full text-left border-collapse">
+                      <thead role="rowgroup">
+                        <tr role="row" className="bg-soft border-b border-line text-xs uppercase tracking-wider text-subtle">
+                          <th role="columnheader" scope="col" className="py-3 px-6">{t.colDate}</th>
+                          <th role="columnheader" scope="col" className="py-3 px-6">{t.colBed}</th>
+                          <th role="columnheader" scope="col" className="py-3 px-6">{t.colWake}</th>
+                          <th role="columnheader" scope="col" className="py-3 px-6">{t.colDuration}</th>
+                          <th role="columnheader" scope="col" className="py-3 px-6">{t.colCycles}</th>
+                          <th role="columnheader" scope="col" className="py-3 px-6">{t.colFresh}</th>
+                          <th role="columnheader" scope="col" className="py-3 px-6 text-right">{t.colStatus}</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-line text-xs">
+                      <tbody role="rowgroup" className="divide-y divide-line text-xs">
                         {logs.slice(0, 5).map((entry) => (
-                          <tr key={entry.id} className="hover:bg-soft/50 transition-colors">
-                            <td data-label={t.colDate} className="rtable-title py-4 px-6 font-semibold text-ink whitespace-nowrap">{formatDate(entry.date, lang, 'medium')}</td>
-                            <td data-label={t.colBed} className="py-4 px-6 text-muted font-mono">{entry.bedtime}</td>
-                            <td data-label={t.colWake} className="py-4 px-6 text-muted font-mono">{entry.wakeTime}</td>
-                            <td data-label={t.colDuration} className="py-4 px-6 font-bold text-ink">{formatDuration(entry.durationMinutes, lang)}</td>
-                            <td data-label={t.colCycles} className="py-4 px-6 text-muted">{cycleLabel(entry.cyclesCount, entry.cleanSleepMinutes, lang)}</td>
-                            <td data-label={t.colFresh} className="py-4 px-6 text-ink">
+                          <tr role="row" key={entry.id} className="hover:bg-soft/50 transition-colors">
+                            <td role="cell" data-label={t.colDate} className="rtable-title py-4 px-6 font-semibold text-ink whitespace-nowrap">{formatDate(entry.date, lang, 'medium')}</td>
+                            <td role="cell" data-label={t.colBed} className="py-4 px-6 text-muted font-mono">{entry.bedtime}</td>
+                            <td role="cell" data-label={t.colWake} className="py-4 px-6 text-muted font-mono">{entry.wakeTime}</td>
+                            <td role="cell" data-label={t.colDuration} className="py-4 px-6 font-bold text-ink">{formatDuration(entry.durationMinutes, lang)}</td>
+                            <td role="cell" data-label={t.colCycles} className="py-4 px-6 text-muted">{cycleLabel(entry.cyclesCount, entry.cleanSleepMinutes, lang)}</td>
+                            <td role="cell" data-label={t.colFresh} className="py-4 px-6 text-ink">
                               {entry.freshnessScore}/5 · {c.freshness[entry.freshnessScore]?.title}
                             </td>
-                            <td data-label={t.colStatus} className="py-4 px-6 text-right">
+                            <td role="cell" data-label={t.colStatus} className="py-4 px-6 text-right">
                               <Badge tone={entry.isOptimal ? 'brand' : 'warn'}>{entry.isOptimal ? c.optimal : c.partial}</Badge>
                             </td>
                           </tr>
