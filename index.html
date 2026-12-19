@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LelapTrack — Jurnal Tidur & Kalkulator Siklus 90 Menit</title>
+    <meta name="description" content="Catat tidur harian, hitung siklus 90 menit, dan lihat konsistensi jadwal serta pengaruh kebiasaan malam terhadap rasa segar Anda." />
+    <meta name="theme-color" content="#f5f7fc" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LelapTrack" />
+    <meta property="og:title" content="LelapTrack — Jurnal Tidur & Kalkulator Siklus 90 Menit" />
+    <meta property="og:description" content="Catat tidur harian, hitung siklus 90 menit, dan lihat konsistensi jadwal tidur Anda." />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="/og-image.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet" />
+
+    <!-- Apply the saved theme before first paint to avoid a light flash in dark mode -->
+    <script>
+      try {
+        var u = JSON.parse(localStorage.getItem('lelaptrack_user') || '{}');
+        var dark = u.theme === 'dark' || ((!u.theme || u.theme === 'system') && matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.classList.add('dark');
+        if (u.language === 'en') document.documentElement.lang = 'en';
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <noscript>LelapTrack membutuhkan JavaScript. / LelapTrack requires JavaScript.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

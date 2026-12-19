@@ -1,0 +1,742 @@
+@import "tailwindcss";
+
+/* Class-based dark mode: <html class="dark"> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Semantic color tokens. Components use these (bg-card, text-ink, ...) instead of
+ * raw hex values so that light and dark themes are switched in one place.
+ *
+ * Text tokens (ink, muted, subtle, brand, bio, streak) meet WCAG AA (4.5:1) on page,
+ * card and soft surfaces. Fill-only tokens (brand-2 under white text, bio-2, streak-2,
+ * circadian) are for backgrounds, strokes and glows, never for small text.
+ */
+:root {
+  --lt-page: #f5f7fc;
+  --lt-card: #ffffff;
+  --lt-soft: #eef2fa;
+  --lt-soft-2: #e4e9f5;
+  --lt-line: #e2e7f0;
+  --lt-line-strong: #c9d1e0;
+  --lt-ink: #0f172a;
+  --lt-muted: #3f4759;
+  --lt-subtle: #5b6478;
+  --lt-brand: #4338ca;
+  --lt-brand-2: #4f46e5;
+  --lt-brand-3: #6366f1;
+  --lt-on-brand: #ffffff;
+  --lt-footer: #eef2fa;
+  --lt-ok: #047857;
+  --lt-ok-bg: #ecfdf5;
+  --lt-warn: #b45309;
+  --lt-warn-bg: #fffbeb;
+  --lt-danger: #ba1a1a;
+  --lt-danger-bg: #ffdad6;
+  --lt-chart-grid: #d5dce8;
+
+  /* Biometric accents */
+  --lt-bio: #0f766e;
+  --lt-bio-2: #14b8a6;
+  --lt-streak: #92400e;
+  --lt-streak-2: #f59e0b;
+  --lt-circadian: #6366f1;
+
+  /* Aura (mesh glow behind the app): teal, indigo, amber, lavender */
+  --lt-aura-1: rgba(20, 184, 166, 0.16);
+  --lt-aura-2: rgba(99, 102, 241, 0.15);
+  --lt-aura-3: rgba(99, 102, 241, 0.08);
+  --lt-aura-4: rgba(20, 184, 166, 0.1);
+
+  /* Background texture: circadian rings + dot grid (light), rings + stars (dark) */
+  --lt-texture: repeating-radial-gradient(circle at 88% -6%, transparent 0 94px, rgba(79, 70, 229, 0.09) 94px 95.5px, transparent 95.5px 96px),
+    radial-gradient(circle, rgba(15, 23, 42, 0.08) 0 1px, transparent 1.6px);
+  --lt-texture-size: 100% 100%, 28px 28px;
+
+  /* Layered glass surface */
+  --lt-surface-hi: rgba(255, 255, 255, 0);
+  --lt-surface-alpha: 92%;
+  --lt-surface-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(15, 23, 42, 0.04),
+    0 16px 36px -22px rgba(15, 23, 42, 0.22);
+
+  color-scheme: light;
+}
+
+.dark {
+  --lt-page: #070b14;
+  --lt-card: #0d1322;
+  --lt-soft: #121a2d;
+  --lt-soft-2: #18223a;
+  --lt-line: rgba(255, 255, 255, 0.08);
+  --lt-line-strong: rgba(255, 255, 255, 0.16);
+  --lt-ink: #e8ecf7;
+  --lt-muted: #a9b1c7;
+  --lt-subtle: #8a93ab;
+  --lt-brand: #a5b4fc;
+  --lt-brand-2: #4f46e5;
+  --lt-brand-3: #818cf8;
+  --lt-on-brand: #ffffff;
+  --lt-footer: #0a0f1c;
+  --lt-ok: #34d399;
+  --lt-ok-bg: #0c2620;
+  --lt-warn: #fbbf24;
+  --lt-warn-bg: #2b210c;
+  --lt-danger: #ff8a80;
+  --lt-danger-bg: #351317;
+  --lt-chart-grid: #1c2540;
+
+  --lt-bio: #2dd4bf;
+  --lt-bio-2: #14b8a6;
+  --lt-streak: #fbbf24;
+  --lt-streak-2: #f59e0b;
+  --lt-circadian: #6366f1;
+
+  --lt-aura-1: rgba(20, 184, 166, 0.22);
+  --lt-aura-2: rgba(99, 102, 241, 0.26);
+  --lt-aura-3: rgba(99, 102, 241, 0.12);
+  --lt-aura-4: rgba(20, 184, 166, 0.14);
+
+  --lt-texture: repeating-radial-gradient(circle at 88% -6%, transparent 0 94px, rgba(45, 212, 191, 0.1) 94px 95.5px, transparent 95.5px 96px),
+    radial-gradient(1.4px 1.4px at 37px 61px, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(1.2px 1.2px at 151px 23px, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1.6px 1.6px at 97px 189px, rgba(196, 181, 253, 0.7), transparent),
+    radial-gradient(1.2px 1.2px at 263px 141px, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1.5px 1.5px at 203px 287px, rgba(94, 234, 212, 0.6), transparent),
+    radial-gradient(1px 1px at 329px 77px, rgba(255, 255, 255, 0.45), transparent);
+  --lt-texture-size: 100% 100%, 211px 211px, 293px 293px, 347px 347px, 419px 419px, 503px 503px, 587px 587px;
+
+  --lt-surface-hi: rgba(255, 255, 255, 0.045);
+  --lt-surface-alpha: 84%;
+  --lt-surface-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.4),
+    0 18px 40px -20px rgba(0, 0, 0, 0.7);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-page: var(--lt-page);
+  --color-card: var(--lt-card);
+  --color-soft: var(--lt-soft);
+  --color-soft-2: var(--lt-soft-2);
+  --color-line: var(--lt-line);
+  --color-line-strong: var(--lt-line-strong);
+  --color-ink: var(--lt-ink);
+  --color-muted: var(--lt-muted);
+  --color-subtle: var(--lt-subtle);
+  --color-brand: var(--lt-brand);
+  --color-brand-2: var(--lt-brand-2);
+  --color-brand-3: var(--lt-brand-3);
+  --color-on-brand: var(--lt-on-brand);
+  --color-footer: var(--lt-footer);
+  --color-ok: var(--lt-ok);
+  --color-ok-bg: var(--lt-ok-bg);
+  --color-warn: var(--lt-warn);
+  --color-warn-bg: var(--lt-warn-bg);
+  --color-danger: var(--lt-danger);
+  --color-danger-bg: var(--lt-danger-bg);
+  --color-bio: var(--lt-bio);
+  --color-bio-2: var(--lt-bio-2);
+  --color-streak: var(--lt-streak);
+  --color-streak-2: var(--lt-streak-2);
+  --color-circadian: var(--lt-circadian);
+}
+
+@theme {
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Montserrat', 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --radius-card: 20px;
+  --radius-control: 12px;
+
+  --animate-ring-draw: lt-ring-draw 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pulse-soft: lt-pulse-soft 2.8s ease-in-out infinite;
+  --animate-aura-drift: lt-aura-drift 18s ease-in-out infinite;
+  --animate-rise: lt-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  /* Illustration motion (health cartoons) */
+  --animate-sparkle: lt-sparkle 3.2s ease-in-out infinite;
+  --animate-wave: lt-wave 3.4s ease-in-out infinite;
+  --animate-breathe: lt-breathe 4.6s ease-in-out infinite;
+  --animate-zzz: lt-zzz 3.6s ease-in-out infinite both;
+  --animate-ecg: lt-ecg 2.6s linear infinite;
+
+  /* Layout motion */
+  --animate-float: lt-float 6s ease-in-out infinite;
+  --animate-twinkle: lt-twinkle 2.8s ease-in-out infinite alternate;
+  --animate-page: lt-page 0.45s ease-out both;
+  --animate-drawer: lt-drawer 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade: lt-page 0.25s ease-out both;
+  --animate-slide-in: lt-slide-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pop: lt-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes lt-ring-draw {
+  from {
+    stroke-dashoffset: var(--ring-length, 0);
+  }
+}
+
+@keyframes lt-pulse-soft {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes lt-aura-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, -4%, 0) scale(1.08);
+  }
+}
+
+@keyframes lt-aurora {
+  0% {
+    transform: translate3d(-2%, 0, 0) rotate(-3deg) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, -2%, 0) rotate(4deg) scale(1.06);
+  }
+  100% {
+    transform: translate3d(-1%, 3%, 0) rotate(-1deg) scale(1.02);
+  }
+}
+
+@keyframes lt-twinkle {
+  from {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lt-sparkle {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.72);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes lt-wave {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+  10% {
+    transform: rotate(-14deg);
+  }
+  20% {
+    transform: rotate(8deg);
+  }
+  30% {
+    transform: rotate(-10deg);
+  }
+  40% {
+    transform: rotate(5deg);
+  }
+  50% {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes lt-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.012, 1.05);
+  }
+}
+
+@keyframes lt-zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 6px) scale(0.8);
+  }
+  25%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(8px, -12px) scale(1.1);
+  }
+}
+
+@keyframes lt-ecg {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes lt-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* Opacity only: a transform here would trap position:fixed children (save bar, toasts). */
+@keyframes lt-page {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lt-drawer {
+  from {
+    transform: translateX(-104%);
+  }
+}
+
+@keyframes lt-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+
+@keyframes lt-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes lt-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes lt-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.985);
+  }
+}
+
+@keyframes lt-beam {
+  to {
+    --lt-beam-angle: 360deg;
+  }
+}
+
+@keyframes lt-shimmer {
+  to {
+    background-position: 200% center;
+  }
+}
+
+@keyframes lt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Layered glass card: top highlight, translucent fill over the aura, inner edge light. */
+@utility surface {
+  background-image: linear-gradient(180deg, var(--lt-surface-hi), transparent 65%);
+  background-color: color-mix(in oklab, var(--lt-card) var(--lt-surface-alpha), transparent);
+  box-shadow: var(--lt-surface-shadow);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* Thin teal-to-indigo light that sweeps along the border on hover / focus. */
+@utility sheen {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(
+        115deg,
+        transparent 25%,
+        color-mix(in oklab, var(--lt-bio-2) 70%, transparent) 45%,
+        color-mix(in oklab, var(--lt-circadian) 70%, transparent) 58%,
+        transparent 78%
+      )
+      100% 0 / 260% 100% no-repeat;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, background-position 0.9s ease;
+  }
+  &:hover::after,
+  &:focus-within::after {
+    opacity: 1;
+    background-position: 0 0;
+  }
+}
+
+body {
+  background: var(--lt-page);
+  color: var(--lt-ink);
+}
+
+/*
+ * App canvas (the app shell is the only element with bg-page), in three layers that stay
+ * behind the content thanks to `isolation`:
+ *   1. the shell itself: obsidian / daylight base + fine film grain;
+ *   2. ::before: a slowly drifting aurora mesh (teal, indigo, lavender, amber, horizon glow);
+ *   3. ::after: circadian rings radiating from the top right, plus stars (dark) or a dot
+ *      grid (light), fading out towards the bottom and gently "breathing".
+ * Both pseudo layers are fixed to the viewport and become static under reduced motion.
+ */
+.bg-page {
+  isolation: isolate;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0.09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+.bg-page::before,
+.bg-page::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.bg-page::before {
+  inset: -20%;
+  background-image: radial-gradient(32% 28% at 24% 22%, var(--lt-aura-1), transparent 72%),
+    radial-gradient(30% 26% at 76% 16%, var(--lt-aura-2), transparent 72%),
+    radial-gradient(26% 24% at 64% 64%, var(--lt-aura-4), transparent 72%),
+    radial-gradient(24% 22% at 30% 78%, var(--lt-aura-3), transparent 72%),
+    radial-gradient(60% 30% at 50% 104%, var(--lt-aura-2), transparent 70%);
+  transform-origin: 50% 40%;
+  animation: lt-aurora 48s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.bg-page::after {
+  inset: 0;
+  background-image: var(--lt-texture);
+  background-size: var(--lt-texture-size);
+  -webkit-mask-image: radial-gradient(140% 105% at 75% 0%, #000 15%, transparent 78%);
+  mask-image: radial-gradient(140% 105% at 75% 0%, #000 15%, transparent 78%);
+  animation: lt-twinkle 9s ease-in-out infinite alternate;
+}
+
+/* ---------- Motion utilities (all static under prefers-reduced-motion) ---------- */
+
+/* Scroll reveal: cards rise in as they enter the viewport. CSS scroll-driven animation,
+   so browsers without it simply show the content. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: lt-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+  }
+}
+
+/* Light that runs around a card's edge (hero cards, highlighted results). */
+@property --lt-beam-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.beam {
+  position: relative;
+}
+
+.beam::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--lt-beam-angle),
+    transparent 0 58%,
+    var(--lt-bio-2) 72%,
+    var(--lt-circadian) 84%,
+    transparent 96%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .beam::before {
+    animation: lt-beam 7s linear infinite;
+  }
+}
+
+/* Running ticker: the track holds the items twice and slides by half its width. */
+.marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    animation: lt-marquee var(--marquee-duration, 60s) linear infinite;
+  }
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track,
+  .marquee[data-paused='true'] .marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+  }
+}
+
+/* Moving gradient text for large headings only (contrast holds at display sizes). */
+.text-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--lt-bio) 0%,
+    var(--lt-brand) 30%,
+    var(--lt-circadian) 50%,
+    var(--lt-brand) 70%,
+    var(--lt-bio) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .text-shimmer {
+    animation: lt-shimmer 9s linear infinite;
+  }
+}
+
+/* Night-sky panel behind illustrations (same in both themes). */
+.night-panel {
+  background-image: radial-gradient(120% 90% at 85% 0%, rgba(99, 102, 241, 0.55), transparent 60%),
+    radial-gradient(90% 70% at 0% 100%, rgba(20, 184, 166, 0.35), transparent 65%),
+    linear-gradient(160deg, #1e1b4b 0%, #172554 55%, #0f172a 100%);
+}
+
+/* Night-sky header band (same in both themes, so it always stands apart from the page). */
+.night-band {
+  background-color: #131c42;
+  background-image: radial-gradient(36rem 9rem at 60% 0%, rgba(99, 102, 241, 0.45), transparent 70%),
+    radial-gradient(24rem 8rem at 10% 100%, rgba(20, 184, 166, 0.26), transparent 70%),
+    linear-gradient(100deg, #1e1b4b 0%, #172554 50%, #0f172a 100%);
+}
+
+/* Night-sky side rail: the sidebar and the mobile drawer. */
+.night-rail {
+  background-color: #131c42;
+  background-image: radial-gradient(22rem 18rem at 0% 0%, rgba(99, 102, 241, 0.3), transparent 70%),
+    radial-gradient(20rem 16rem at 100% 100%, rgba(20, 184, 166, 0.16), transparent 70%),
+    linear-gradient(180deg, #172554 0%, #1e1b4b 55%, #0f172a 100%);
+}
+
+.header-stars,
+.rail-stars {
+  background-image: radial-gradient(1.2px 1.2px at 7% 30%, #fff, transparent),
+    radial-gradient(1px 1px at 19% 72%, #c7d2fe, transparent),
+    radial-gradient(1.4px 1.4px at 33% 22%, #fff, transparent),
+    radial-gradient(1px 1px at 47% 66%, #c7d2fe, transparent),
+    radial-gradient(1.3px 1.3px at 61% 30%, #fff, transparent),
+    radial-gradient(1px 1px at 76% 70%, #c7d2fe, transparent),
+    radial-gradient(1.2px 1.2px at 90% 24%, #fff, transparent);
+}
+
+.header-stars {
+  background-size: 640px 100%;
+  opacity: 0.8;
+}
+
+.rail-stars {
+  background-size: 288px 420px;
+  opacity: 0.45;
+}
+
+/* Hairline under the header with a light that runs along it. */
+.beam-line {
+  background-image: linear-gradient(90deg, transparent, #5eead4 35%, #a5b4fc 70%, transparent),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06));
+  background-size: 45% 100%, 100% 100%;
+  background-position: 50% 0, 0 0;
+  background-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .beam-line {
+    animation: lt-beam-line 7s ease-in-out infinite;
+  }
+}
+
+@keyframes lt-beam-line {
+  from {
+    background-position: -100% 0, 0 0;
+  }
+  to {
+    background-position: 200% 0, 0 0;
+  }
+}
+
+/* Material symbol baseline alignment */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  vertical-align: middle;
+  line-height: 1;
+  display: inline-block;
+}
+
+.material-symbols-filled {
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+button,
+[role='button'] {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Visible keyboard focus everywhere */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--lt-brand-2);
+  outline-offset: 2px;
+}
+
+.dark :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: var(--lt-brand);
+}
+
+/* Range slider: teal-to-indigo fill up to --fill, round thumb. */
+.lt-range {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  --fill: 50%;
+}
+
+.lt-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--lt-bio-2), var(--lt-circadian)) 0 0 / var(--fill) 100% no-repeat,
+    var(--lt-soft-2);
+}
+
+.lt-range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--lt-soft-2);
+}
+
+.lt-range::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--lt-bio-2), var(--lt-circadian));
+}
+
+.lt-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
+  border-radius: 999px;
+  background: var(--lt-card);
+  border: 3px solid var(--lt-bio-2);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--lt-bio-2) 22%, transparent);
+  transition: box-shadow 0.2s ease;
+}
+
+.lt-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--lt-card);
+  border: 3px solid var(--lt-bio-2);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--lt-bio-2) 22%, transparent);
+}
+
+.lt-range:hover::-webkit-slider-thumb {
+  box-shadow: 0 0 0 7px color-mix(in oklab, var(--lt-bio-2) 26%, transparent);
+}
+
+.sr-only-focusable:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Respect reduced motion everywhere: no transitions, no looping or entrance animation. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .surface {
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .bg-page {
+    background-image: none;
+  }
+  .bg-page::before,
+  .bg-page::after,
+  .header-stars,
+  .beam-line {
+    display: none;
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "LelapTrack — Jurnal Tidur & Siklus 90 Menit",
+  "short_name": "LelapTrack",
+  "description": "Jurnal tidur, kalkulator siklus 90 menit, dan analisis konsistensi jadwal tidur.",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#faf8ff",
+  "theme_color": "#2b52ff",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Tambah jurnal", "url": "/?tab=jurnal-harian", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Kalkulator siklus", "url": "/?tab=kalkulator-siklus", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

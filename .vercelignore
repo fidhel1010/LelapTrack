@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+.env.*
+.claude
+.git
+.vercel
+Laporan_ML_Kelompok3
