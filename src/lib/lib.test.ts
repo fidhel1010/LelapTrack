@@ -23,6 +23,7 @@ import { logsToCsv } from './csv.ts';
 import { msUntilNextClockTime, timezoneLabel, todayInTimezone } from './timezone.ts';
 import { buildNotices } from './notices.ts';
 import { generateSampleLogs } from '../data/sampleData.ts';
+import { habitsForNight } from './activities.ts';
 
 const hygiene = { caffeineLimit: true, screenOffMinutes: 30, physicalActivity: false, coolDarkRoom: true };
 const entry = (date: string, bedtime: string, wakeTime: string, freshness = 4, h = hygiene): SleepLogEntry =>
@@ -231,4 +232,41 @@ test('badgeVault unlocks from journal data only and reports progress', () => {
   assert.equal(blocked.unlocked, false);
   const partial = badgeVault(week.slice(0, 3), user, 'default', '2026-12-10').find((b) => b.id === 'streak-7')!;
   assert.deepEqual([partial.current, partial.goal, partial.unlocked], [3, 7, false]);
+});
+
+test('habitsForNight picks the habits tapped in during the night an entry describes', () => {
+  // Asia/Jakarta is UTC+7: 13:00Z = 20:00 WIB, 06:00Z = 13:00 WIB, 22:00Z (19th) = 05:00 WIB on the 20th.
+  const list = [
+    { id: 'a', kind: 'coffee' as const, at: '2026-12-19T13:00:00Z' }, // 20:00 the evening before: counts
+    { id: 'b', kind: 'exercise' as const, at: '2026-12-19T22:00:00Z' }, // 05:00 before waking: counts
+    { id: 'c', kind: 'dark_room' as const, at: '2026-12-20T05:00:00Z' }, // 12:00 after waking: next night
+  ];
+  const night = habitsForNight(list, '2026-12-20', '06:15', 'Asia/Jakarta');
+  assert.deepEqual([...night].sort(), ['coffee', 'exercise']);
+  // Morning coffee (before 14:00) is not "afternoon/evening caffeine".
+  const early = habitsForNight([{ id: 'd', kind: 'coffee', at: '2026-12-19T05:00:00Z' }], '2026-12-20', '06:15', 'Asia/Jakarta');
+  assert.equal(early.size, 0);
+});
+
+test('sleep recap: animal type, verdict and recommendations from the last 14 days', async () => {
+  const { sleepRecap } = await import('./sleepRecap.ts');
+  const nights = (bed: string, wake: string, freshness = 4, n = 7) =>
+    Array.from({ length: n }, (_, i) => entry(addDays('2026-12-20', -i), bed, wake, freshness));
+
+  assert.equal(sleepRecap(nights('22:30', '06:30', 4, 2), 8, '2026-12-20'), null, 'needs 3 nights');
+
+  const bear = sleepRecap(nights('22:45', '06:45', 5), 8, '2026-12-20')!;
+  assert.equal(bear.animal, 'bear');
+  assert.equal(bear.verdict, 'optimal');
+  assert.deepEqual(bear.tips.map((t) => t.id), ['animal', 'keepGoing']);
+
+  assert.equal(sleepRecap(nights('21:00', '05:00'), 8, '2026-12-20')!.animal, 'lion');
+  assert.equal(sleepRecap(nights('01:30', '09:30'), 8, '2026-12-20')!.animal, 'wolf');
+
+  const short = sleepRecap(nights('01:00', '05:30', 2), 8, '2026-12-20')!;
+  assert.equal(short.verdict, 'notYet');
+  assert.equal(short.tips[0].id, 'bedEarlier');
+
+  const mixed = [entry('2026-12-20', '21:00', '05:00'), entry('2026-12-19', '02:00', '10:00'), entry('2026-12-18', '22:00', '06:00'), entry('2026-12-17', '01:30', '09:30')];
+  assert.equal(sleepRecap(mixed, 8, '2026-12-20')!.animal, 'dolphin');
 });

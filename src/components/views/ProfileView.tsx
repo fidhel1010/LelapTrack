@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { ActiveTab, Language, SleepLogEntry, ThemePreference, TriggerToast, UserProfile } from '../../types/index.ts';
+import React, { useEffect, useRef, useState } from 'react';
+import { ActiveTab, SleepLogEntry, ThemePreference, TriggerToast, UserProfile } from '../../types/index.ts';
 import { Dict, formatDate, formatDuration, formatNumber, useLocale } from '../../i18n/context.tsx';
 import { common } from '../../i18n/common.ts';
 import { clockMinus, cyclesForTarget, recommendedSchedule } from '../../lib/insights.ts';
@@ -13,10 +13,10 @@ import { NurseCartoon, SleepClinicScene } from '../illustrations/HealthIllustrat
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion.ts';
 import { ProfileHero } from '../profile/ProfileHero.tsx';
 import { ReadinessCard } from '../profile/ReadinessCard.tsx';
-import { TrendCard } from '../profile/TrendCard.tsx';
-import { ConsistencyCard } from '../profile/ConsistencyCard.tsx';
 import { StreakVault } from '../profile/StreakVault.tsx';
-import { SleepWindowSimulator } from '../profile/SleepWindowSimulator.tsx';
+
+const VIEW_KEY = 'lelaptrack_profile_view';
+type ProfileTab = 'summary' | 'settings';
 
 const id = {
   trail: 'Profil & Pengaturan',
@@ -29,6 +29,7 @@ const id = {
   email: 'Email',
   emailHint: 'Hanya dipakai bila Anda masuk ke akun cloud.',
   emailLocked: 'Dikelola oleh akun Anda.',
+  username: 'Nama pengguna',
   timezone: 'Zona waktu',
   target: 'Target tidur per malam',
   targetValue: (h: string) => `${h} jam`,
@@ -79,7 +80,9 @@ const id = {
   loadSample: 'Muat data contoh',
   removeSample: 'Hapus data contoh',
   clearAll: 'Hapus semua entri',
-  clearConfirm: 'Hapus SEMUA entri jurnal? Unduh cadangan dulu bila perlu. Tindakan ini tidak bisa dibatalkan.',
+  clearWord: 'HAPUS',
+  clearHint: (w: string) => `Menghapus SEMUA entri jurnal dan tidak bisa dibatalkan. Unduh cadangan dulu bila perlu. Ketik ${w} untuk mengaktifkan tombol.`,
+  clearInput: (w: string) => `Ketik ${w} untuk konfirmasi`,
   sectionAccount: 'Akun & privasi',
   localOnly:
     'Data Anda disimpan di penyimpanan lokal browser ini (localStorage), tanpa enkripsi, dan tidak dikirim ke server mana pun. Data hilang bila data situs dibersihkan, jadi unduh cadangan secara berkala.',
@@ -100,6 +103,8 @@ const id = {
   groupBackup: 'Cadangan',
   groupDanger: 'Zona berbahaya',
   savebarAria: 'Perubahan profil',
+  tabs: { summary: 'Ringkasan', settings: 'Pengaturan' } as Record<ProfileTab, string>,
+  tabsAria: 'Bagian profil',
 };
 
 const TEXT: Dict<typeof id> = {
@@ -115,6 +120,7 @@ const TEXT: Dict<typeof id> = {
     email: 'Email',
     emailHint: 'Only used if you sign in to a cloud account.',
     emailLocked: 'Managed by your account.',
+    username: 'Username',
     timezone: 'Timezone',
     target: 'Nightly sleep target',
     targetValue: (h) => `${h} hours`,
@@ -164,7 +170,9 @@ const TEXT: Dict<typeof id> = {
     loadSample: 'Load sample data',
     removeSample: 'Remove sample data',
     clearAll: 'Delete all entries',
-    clearConfirm: 'Delete ALL journal entries? Download a backup first if needed. This cannot be undone.',
+    clearWord: 'DELETE',
+    clearHint: (w) => `Deletes ALL journal entries and cannot be undone. Download a backup first if needed. Type ${w} to enable the button.`,
+    clearInput: (w) => `Type ${w} to confirm`,
     sectionAccount: 'Account & privacy',
     localOnly:
       "Your data is kept in this browser's local storage (localStorage), unencrypted, and is not sent to any server. It is lost if site data is cleared, so download a backup regularly.",
@@ -185,6 +193,8 @@ const TEXT: Dict<typeof id> = {
     groupBackup: 'Backup',
     groupDanger: 'Danger zone',
     savebarAria: 'Profile changes',
+    tabs: { summary: 'Summary', settings: 'Settings' },
+    tabsAria: 'Profile sections',
   },
 };
 
@@ -233,6 +243,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const t = TEXT[lang];
   const c = common[lang];
   const fileRef = useRef<HTMLInputElement>(null);
+  const [view, setView] = useState<ProfileTab>(() => (localStorage.getItem(VIEW_KEY) === 'settings' ? 'settings' : 'summary'));
+  const [pendingFocus, setPendingFocus] = useState<string | null>(null);
+  const [clearText, setClearText] = useState('');
+  const pickView = (v: ProfileTab) => {
+    setView(v);
+    localStorage.setItem(VIEW_KEY, v);
+  };
 
   const [form, setForm] = useState({
     displayName: user.displayName,
@@ -288,12 +305,18 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       wakeTimeAnchor: user.wakeTimeAnchor,
     });
 
-  /** Brings a settings field or section into view and moves keyboard focus to it. */
+  /** Opens the settings tab, then brings a field or section into view and moves keyboard focus to it. */
   const focusTarget = (elementId: string) => {
-    const el = document.getElementById(elementId);
+    pickView('settings');
+    setPendingFocus(elementId);
+  };
+  useEffect(() => {
+    if (!pendingFocus || view !== 'settings') return;
+    const el = document.getElementById(pendingFocus);
     el?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
     el?.focus({ preventScroll: true });
-  };
+    setPendingFocus(null);
+  }, [pendingFocus, view, reduced]);
 
   const sectionTitle = (icon: string, title: string, headingId?: string) => (
     <h2 id={headingId} className="font-sans text-base font-bold text-ink border-b border-line pb-3 mb-5 flex items-center gap-2.5">
@@ -326,247 +349,275 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         art={<NurseCartoon className="h-36 w-auto" />}
       />
 
-      <div className="max-w-[1440px] mx-auto w-full px-4 md:px-8 lg:px-12 pb-8 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
-        {/* Biometric overview */}
-        <div className="lg:col-span-8 motion-safe:animate-rise">
-          <ProfileHero user={user} logs={logs} today={today} onEdit={() => focusTarget('profile-name')} />
+      <div className="max-w-[1440px] mx-auto w-full px-4 md:px-8 lg:px-12 pb-5">
+        <div role="tablist" aria-label={t.tabsAria} className="inline-flex w-full sm:w-auto gap-1 p-1 rounded-full border border-line bg-soft/80 backdrop-blur">
+          {(['summary', 'settings'] as ProfileTab[]).map((v) => (
+            <button
+              key={v}
+              type="button"
+              role="tab"
+              id={`profile-tab-${v}`}
+              aria-selected={view === v}
+              aria-controls={`profile-panel-${v}`}
+              onClick={() => pickView(v)}
+              className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition-colors ${
+                view === v ? 'bg-brand-2 text-white shadow-sm' : 'text-muted hover:text-ink hover:bg-soft-2'
+              }`}
+            >
+              <Icon name={v === 'summary' ? 'insights' : 'tune'} className="text-[18px]" />
+              {t.tabs[v]}
+            </button>
+          ))}
         </div>
-        <div className="lg:col-span-4 motion-safe:animate-rise [animation-delay:60ms]">
-          <ReadinessCard logs={logs} targetHours={user.targetSleepHours} today={today} onNavigate={onNavigate} />
-        </div>
+      </div>
 
-        {logs.length > 0 ? (
-          <>
-            <div className="lg:col-span-7 motion-safe:animate-rise [animation-delay:120ms]">
-              <TrendCard logs={logs} targetHours={user.targetSleepHours} today={today} onNavigate={onNavigate} />
-            </div>
-            <div className="lg:col-span-5 motion-safe:animate-rise [animation-delay:180ms]">
-              <ConsistencyCard
-                logs={logs}
-                targetHours={user.targetSleepHours}
-                suggestedBedtime={savedRec.bedtime}
-                tzLabel={savedTz}
-                today={today}
-              />
-            </div>
-          </>
-        ) : (
-          <Card as="section" className="lg:col-span-12 relative overflow-hidden p-6 sm:p-8" aria-labelledby="profile-start-title">
-            <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-bio-2/15 blur-3xl"></div>
-            <div className="relative grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:items-center">
-              <div className="flex flex-col gap-5 max-w-2xl">
-                <div>
-                  <p className="text-[11px] uppercase tracking-wider font-semibold text-bio">{t.startKicker}</p>
-                  <h2 id="profile-start-title" className="font-display text-xl sm:text-2xl font-bold text-ink">
-                    {t.startTitle}
-                  </h2>
-                  <p className="mt-1 text-sm text-muted leading-relaxed">{t.startBody}</p>
+      {view === 'summary' ? (
+        <div
+          role="tabpanel"
+          id="profile-panel-summary"
+          aria-labelledby="profile-tab-summary"
+          className="max-w-[1440px] mx-auto w-full px-4 md:px-8 lg:px-12 pb-8 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6"
+        >
+          {logs.length > 0 ? (
+            <>
+              <div className="lg:col-span-8 motion-safe:animate-rise">
+                <ProfileHero user={user} logs={logs} today={today} onEdit={() => focusTarget('profile-name')} />
+              </div>
+              <div className="lg:col-span-4 motion-safe:animate-rise [animation-delay:60ms]">
+                <ReadinessCard logs={logs} targetHours={user.targetSleepHours} today={today} onNavigate={onNavigate} />
+              </div>
+            </>
+          ) : (
+            <>
+              {/* no entries yet: one invitation only */}
+              <div className="lg:col-span-12 motion-safe:animate-rise">
+                <ProfileHero user={user} logs={logs} today={today} onEdit={() => focusTarget('profile-name')} />
+              </div>
+            <Card as="section" className="lg:col-span-12 relative overflow-hidden p-6 sm:p-8" aria-labelledby="profile-start-title">
+              <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-bio-2/15 blur-3xl"></div>
+              <div className="relative grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] md:items-center">
+                <div className="flex flex-col gap-5 max-w-2xl">
+                  <div>
+                    <p className="text-[11px] uppercase tracking-wider font-semibold text-bio">{t.startKicker}</p>
+                    <h2 id="profile-start-title" className="font-display text-xl sm:text-2xl font-bold text-ink">
+                      {t.startTitle}
+                    </h2>
+                    <p className="mt-1 text-sm text-muted leading-relaxed">{t.startBody}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-3">
+                    <Button variant="primary" icon="edit_note" onClick={() => onNavigate('jurnal-harian')}>
+                      {t.startLog}
+                    </Button>
+                    <Button icon="science" onClick={onLoadSample}>
+                      {t.loadSample}
+                    </Button>
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-3">
-                  <Button variant="primary" icon="edit_note" onClick={() => onNavigate('jurnal-harian')}>
-                    {t.startLog}
-                  </Button>
-                  <Button icon="science" onClick={onLoadSample}>
-                    {t.loadSample}
-                  </Button>
+                <SleepClinicScene className="order-first md:order-none w-full max-w-xs sm:max-w-sm md:max-w-none mx-auto" />
+              </div>
+            </Card>
+            </>
+          )}
+          <div className="lg:col-span-12">
+            <StreakVault
+              logs={logs}
+              user={user}
+              permission={permission}
+              today={today}
+              onNavigate={onNavigate}
+              onShowReminders={() => focusTarget('profile-reminders')}
+            />
+          </div>
+        </div>
+      ) : (
+        <div
+          role="tabpanel"
+          id="profile-panel-settings"
+          aria-labelledby="profile-tab-settings"
+          className="max-w-[1440px] mx-auto w-full px-4 md:px-8 lg:px-12 pb-8 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start"
+        >
+          <div className="lg:col-span-7 flex flex-col gap-5 lg:gap-6">
+          <Card as="section" className="p-6" aria-labelledby="profile-section-profile">
+            {sectionTitle('person', t.sectionProfile, 'profile-section-profile')}
+            <form id="profile-form" onSubmit={handleSave} className="space-y-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <Field id="profile-name" label={t.name}>
+                  <input
+                    id="profile-name"
+                    value={form.displayName}
+                    maxLength={60}
+                    placeholder={t.namePlaceholder}
+                    onChange={(e) => setForm({ ...form, displayName: e.target.value })}
+                    className={inputClass}
+                  />
+                </Field>
+                <Field id="profile-email" label={signedIn ? t.username : t.email} hint={signedIn ? t.emailLocked : t.emailHint}>
+                  <input
+                    id="profile-email"
+                    type={signedIn ? 'text' : 'email'}
+                    value={signedIn ? user.email : form.email}
+                    disabled={signedIn}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    className={inputClass}
+                    aria-describedby="profile-email-hint"
+                  />
+                </Field>
+                <Field id="profile-tz" label={t.timezone}>
+                  <select
+                    id="profile-tz"
+                    value={form.timezone}
+                    onChange={(e) => setForm({ ...form, timezone: e.target.value })}
+                    className={inputClass}
+                  >
+                    {timezoneOptions.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field id="profile-anchor" label={`${t.anchor} (${formTz})`} hint={t.anchorHint}>
+                  <input
+                    id="profile-anchor"
+                    type="time"
+                    value={form.wakeTimeAnchor}
+                    onChange={(e) => e.target.value && setForm({ ...form, wakeTimeAnchor: e.target.value })}
+                    className={inputClass}
+                    aria-describedby="profile-anchor-hint"
+                  />
+                </Field>
+              </div>
+              <div>
+                <label htmlFor="profile-target" className="text-xs uppercase font-semibold text-ink tracking-wider flex justify-between">
+                  <span>{t.target}</span>
+                  <span className="text-bio tabular-nums">{t.targetValue(formatNumber(form.targetSleepHours, lang))}</span>
+                </label>
+                <input
+                  id="profile-target"
+                  type="range"
+                  min={6}
+                  max={10}
+                  step={0.5}
+                  value={form.targetSleepHours}
+                  onChange={(e) => setForm({ ...form, targetSleepHours: parseFloat(e.target.value) })}
+                  className="lt-range mt-2"
+                  style={{ '--fill': targetFill } as React.CSSProperties}
+                />
+              </div>
+              <div className="flex items-start gap-3 p-4 rounded-2xl border border-line bg-soft/60 text-sm">
+                <Icon name="auto_awesome" className="text-[20px] text-bio mt-0.5" />
+                <div>
+                  <p className="text-[11px] uppercase tracking-wider font-bold text-subtle mb-1">{t.derived}</p>
+                  <p className="text-ink tabular-nums">
+                    {t.derivedCycles(cyclesForTarget(form.targetSleepHours))} ({formatDuration(formRec.sleepMinutes, lang)}) ·{' '}
+                    {t.derivedBed(formRec.bedtime, formTz)}
+                  </p>
                 </div>
               </div>
-              <SleepClinicScene className="order-first md:order-none w-full max-w-xs sm:max-w-sm md:max-w-none mx-auto" />
+              <div className="flex flex-wrap items-center gap-3">
+                <Button type="submit" variant="primary" icon="save" disabled={!dirty}>
+                  {t.save}
+                </Button>
+                {dirty && <Button onClick={resetForm}>{t.reset}</Button>}
+              </div>
+            </form>
+          </Card>
+
+          <Card
+            as="section"
+            id="profile-reminders"
+            tabIndex={-1}
+            className="p-6 scroll-mt-28 focus:outline-none"
+            aria-labelledby="profile-section-reminders"
+          >
+            {sectionTitle('notifications', t.sectionReminders, 'profile-section-reminders')}
+            <div className="mb-4">
+              <Badge tone={permission === 'granted' ? 'ok' : permission === 'denied' ? 'danger' : 'neutral'}>{t.permission[permission]}</Badge>
+            </div>
+            <div className="space-y-3">
+              <Toggle
+                id="remind-bedtime"
+                checked={user.notifications.circadianBedtimeWindow && permission === 'granted'}
+                onChange={(v) => onSetReminder('circadianBedtimeWindow', v)}
+                label={t.remindBedtime}
+                description={t.remindBedtimeDesc(clockMinus(savedRec.bedtime, 45), savedTz)}
+              />
+              <Toggle
+                id="remind-caffeine"
+                checked={user.notifications.caffeineCutoff && permission === 'granted'}
+                onChange={(v) => onSetReminder('caffeineCutoff', v)}
+                label={t.remindCaffeine}
+                description={t.remindCaffeineDesc(clockMinus(savedRec.bedtime, 8 * 60), savedTz)}
+              />
+              <Toggle
+                id="remind-weekly"
+                checked={user.notifications.weeklyReport && permission === 'granted'}
+                onChange={(v) => onSetReminder('weeklyReport', v)}
+                label={t.remindWeekly}
+                description={t.remindWeeklyDesc(savedTz)}
+              />
+            </div>
+            <p className="text-xs text-muted mt-4 leading-relaxed">{t.remindersNote}</p>
+          </Card>
+          </div>
+          <div className="lg:col-span-5 flex flex-col gap-5 lg:gap-6">
+          <Card as="section" className="p-6" aria-labelledby="profile-section-appearance">
+            {sectionTitle('palette', t.sectionAppearance, 'profile-section-appearance')}
+            <div className="space-y-5">
+              <fieldset>
+                <legend className="text-xs uppercase font-semibold text-ink tracking-wider mb-2">{t.language}</legend>
+                <div className="grid grid-cols-2 gap-1 p-1 rounded-full border border-line bg-soft">
+                  {([
+                    ['id', 'Indonesia'],
+                    ['en', 'English'],
+                  ] as const).map(([code, label]) => (
+                    <label
+                      key={code}
+                      className={`inline-flex items-center justify-center gap-2 rounded-full px-2 py-2.5 text-[12px] font-semibold cursor-pointer transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-2 ${
+                        user.language === code ? 'bg-brand-2 text-white shadow-sm' : 'text-muted hover:text-ink hover:bg-soft-2'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="language"
+                        value={code}
+                        checked={user.language === code}
+                        onChange={() => onPatchUser({ language: code })}
+                        className="sr-only"
+                      />
+                      <span className="text-[10px] font-bold tracking-wider opacity-70">{code.toUpperCase()}</span>
+                      {label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend className="text-xs uppercase font-semibold text-ink tracking-wider mb-2">{t.theme}</legend>
+                <div className="grid grid-cols-3 gap-1 p-1 rounded-full border border-line bg-soft">
+                  {(['light', 'dark', 'system'] as ThemePreference[]).map((th) => (
+                    <label
+                      key={th}
+                      className={`inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-2 ${
+                        user.theme === th ? 'bg-brand-2 text-white shadow-sm' : 'text-muted hover:text-ink hover:bg-soft-2'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="theme"
+                        value={th}
+                        checked={user.theme === th}
+                        onChange={() => onPatchUser({ theme: th })}
+                        className="sr-only"
+                      />
+                      <Icon name={th === 'light' ? 'light_mode' : th === 'dark' ? 'dark_mode' : 'contrast'} className="text-[16px]" />
+                      {t.themes[th]}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
             </div>
           </Card>
-        )}
 
-        <div className="lg:col-span-8">
-          <SleepWindowSimulator
-            suggestedBedtime={formRec.bedtime}
-            suggestedWake={formRec.wakeTime}
-            usualWake={form.wakeTimeAnchor}
-            tzLabel={formTz}
-            onUseWake={(wake) => setForm({ ...form, wakeTimeAnchor: wake })}
-          />
-        </div>
-        <div className="lg:col-span-4">
-          <StreakVault
-            logs={logs}
-            user={user}
-            permission={permission}
-            today={today}
-            onNavigate={onNavigate}
-            onShowReminders={() => focusTarget('profile-reminders')}
-          />
-        </div>
-
-        {/* Settings */}
-        <div className="lg:col-span-12 pt-6 flex flex-col sm:flex-row sm:items-end justify-between gap-1 border-t border-line">
-          <h2 className="font-display text-xl font-bold text-ink">{t.sectionSettings}</h2>
-          <p className="text-sm text-muted">{t.sectionSettingsHint}</p>
-        </div>
-
-        <Card as="section" className="lg:col-span-7 p-6" aria-labelledby="profile-section-profile">
-          {sectionTitle('person', t.sectionProfile, 'profile-section-profile')}
-          <form id="profile-form" onSubmit={handleSave} className="space-y-5">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <Field id="profile-name" label={t.name}>
-                <input
-                  id="profile-name"
-                  value={form.displayName}
-                  maxLength={60}
-                  placeholder={t.namePlaceholder}
-                  onChange={(e) => setForm({ ...form, displayName: e.target.value })}
-                  className={inputClass}
-                />
-              </Field>
-              <Field id="profile-email" label={t.email} hint={signedIn ? t.emailLocked : t.emailHint}>
-                <input
-                  id="profile-email"
-                  type="email"
-                  value={signedIn ? user.email : form.email}
-                  disabled={signedIn}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className={inputClass}
-                  aria-describedby="profile-email-hint"
-                />
-              </Field>
-              <Field id="profile-tz" label={t.timezone}>
-                <select
-                  id="profile-tz"
-                  value={form.timezone}
-                  onChange={(e) => setForm({ ...form, timezone: e.target.value })}
-                  className={inputClass}
-                >
-                  {timezoneOptions.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field id="profile-anchor" label={`${t.anchor} (${formTz})`} hint={t.anchorHint}>
-                <input
-                  id="profile-anchor"
-                  type="time"
-                  value={form.wakeTimeAnchor}
-                  onChange={(e) => e.target.value && setForm({ ...form, wakeTimeAnchor: e.target.value })}
-                  className={inputClass}
-                  aria-describedby="profile-anchor-hint"
-                />
-              </Field>
-            </div>
-            <div>
-              <label htmlFor="profile-target" className="text-xs uppercase font-semibold text-ink tracking-wider flex justify-between">
-                <span>{t.target}</span>
-                <span className="text-bio tabular-nums">{t.targetValue(formatNumber(form.targetSleepHours, lang))}</span>
-              </label>
-              <input
-                id="profile-target"
-                type="range"
-                min={6}
-                max={10}
-                step={0.5}
-                value={form.targetSleepHours}
-                onChange={(e) => setForm({ ...form, targetSleepHours: parseFloat(e.target.value) })}
-                className="lt-range mt-2"
-                style={{ '--fill': targetFill } as React.CSSProperties}
-              />
-            </div>
-            <div className="flex items-start gap-3 p-4 rounded-2xl border border-line bg-soft/60 text-sm">
-              <Icon name="auto_awesome" className="text-[20px] text-bio mt-0.5" />
-              <div>
-                <p className="text-[11px] uppercase tracking-wider font-bold text-subtle mb-1">{t.derived}</p>
-                <p className="text-ink tabular-nums">
-                  {t.derivedCycles(cyclesForTarget(form.targetSleepHours))} ({formatDuration(formRec.sleepMinutes, lang)}) ·{' '}
-                  {t.derivedBed(formRec.bedtime, formTz)}
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button type="submit" variant="primary" icon="save" disabled={!dirty}>
-                {t.save}
-              </Button>
-              {dirty && <Button onClick={resetForm}>{t.reset}</Button>}
-            </div>
-          </form>
-        </Card>
-
-        <Card as="section" className="lg:col-span-5 p-6" aria-labelledby="profile-section-appearance">
-          {sectionTitle('palette', t.sectionAppearance, 'profile-section-appearance')}
-          <div className="space-y-5">
-            <Field id="profile-language" label={t.language}>
-              <select
-                id="profile-language"
-                value={user.language}
-                onChange={(e) => onPatchUser({ language: e.target.value as Language })}
-                className={inputClass}
-              >
-                <option value="id">Bahasa Indonesia</option>
-                <option value="en">English</option>
-              </select>
-            </Field>
-            <fieldset>
-              <legend className="text-xs uppercase font-semibold text-ink tracking-wider mb-2">{t.theme}</legend>
-              <div className="grid grid-cols-3 gap-1 p-1 rounded-full border border-line bg-soft">
-                {(['light', 'dark', 'system'] as ThemePreference[]).map((th) => (
-                  <label
-                    key={th}
-                    className={`inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-center text-[11px] font-semibold uppercase tracking-wider cursor-pointer transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-2 ${
-                      user.theme === th ? 'bg-brand-2 text-white shadow-sm' : 'text-muted hover:text-ink hover:bg-soft-2'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="theme"
-                      value={th}
-                      checked={user.theme === th}
-                      onChange={() => onPatchUser({ theme: th })}
-                      className="sr-only"
-                    />
-                    <Icon name={th === 'light' ? 'light_mode' : th === 'dark' ? 'dark_mode' : 'contrast'} className="text-[16px]" />
-                    {t.themes[th]}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          </div>
-        </Card>
-
-        <Card
-          as="section"
-          id="profile-reminders"
-          tabIndex={-1}
-          className="lg:col-span-7 p-6 scroll-mt-28 focus:outline-none"
-          aria-labelledby="profile-section-reminders"
-        >
-          {sectionTitle('notifications', t.sectionReminders, 'profile-section-reminders')}
-          <div className="mb-4">
-            <Badge tone={permission === 'granted' ? 'ok' : permission === 'denied' ? 'danger' : 'neutral'}>{t.permission[permission]}</Badge>
-          </div>
-          <div className="space-y-3">
-            <Toggle
-              id="remind-bedtime"
-              checked={user.notifications.circadianBedtimeWindow && permission === 'granted'}
-              onChange={(v) => onSetReminder('circadianBedtimeWindow', v)}
-              label={t.remindBedtime}
-              description={t.remindBedtimeDesc(clockMinus(savedRec.bedtime, 45), savedTz)}
-            />
-            <Toggle
-              id="remind-caffeine"
-              checked={user.notifications.caffeineCutoff && permission === 'granted'}
-              onChange={(v) => onSetReminder('caffeineCutoff', v)}
-              label={t.remindCaffeine}
-              description={t.remindCaffeineDesc(clockMinus(savedRec.bedtime, 8 * 60), savedTz)}
-            />
-            <Toggle
-              id="remind-weekly"
-              checked={user.notifications.weeklyReport && permission === 'granted'}
-              onChange={(v) => onSetReminder('weeklyReport', v)}
-              label={t.remindWeekly}
-              description={t.remindWeeklyDesc(savedTz)}
-            />
-          </div>
-          <p className="text-xs text-muted mt-4 leading-relaxed">{t.remindersNote}</p>
-        </Card>
-
-        <div className="lg:col-span-5 flex flex-col gap-5 lg:gap-6">
           <Card as="section" className="p-6" aria-labelledby="profile-section-data">
             {sectionTitle('database', t.sectionData, 'profile-section-data')}
             <p className="text-sm text-muted mb-5 tabular-nums">{t.dataSummary(logs.length, formatDate(oldest, lang, 'medium'))}</p>
@@ -606,18 +657,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                   </Button>
                 )}
               </div>
-              <div className="space-y-2 rounded-2xl border border-danger/30 bg-danger-bg/40 p-3">
-                {groupLabel(t.groupDanger)}
-                <Button
-                  variant="danger"
-                  icon="delete_forever"
-                  disabled={logs.length === 0}
-                  onClick={() => window.confirm(t.clearConfirm) && onClearAll()}
-                  className="w-full"
-                >
-                  {t.clearAll}
-                </Button>
-              </div>
             </div>
           </Card>
 
@@ -650,13 +689,40 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 </>
               )}
               <p className="text-xs border-t border-line pt-4">{t.disclaimer}</p>
+              <div className="space-y-3 rounded-2xl border border-danger/30 bg-danger-bg/40 p-4">
+                {groupLabel(t.groupDanger)}
+                <p className="text-xs leading-relaxed">{t.clearHint(t.clearWord)}</p>
+                <input
+                  value={clearText}
+                  onChange={(e) => setClearText(e.target.value)}
+                  placeholder={t.clearWord}
+                  aria-label={t.clearInput(t.clearWord)}
+                  autoComplete="off"
+                  spellCheck={false}
+                  disabled={logs.length === 0}
+                  className={`${inputClass} uppercase tracking-widest`}
+                />
+                <Button
+                  variant="danger"
+                  icon="delete_forever"
+                  disabled={logs.length === 0 || clearText.trim().toUpperCase() !== t.clearWord}
+                  onClick={() => {
+                    onClearAll();
+                    setClearText('');
+                  }}
+                  className="w-full"
+                >
+                  {t.clearAll}
+                </Button>
+              </div>
             </div>
           </Card>
+          </div>
         </div>
-      </div>
+      )}
 
       {dirty && (
-        <div role="region" aria-label={t.savebarAria} className="no-print fixed inset-x-0 xl:left-72 bottom-24 md:bottom-4 z-40 flex justify-center px-4 pointer-events-none">
+        <div role="region" aria-label={t.savebarAria} className="no-print fixed inset-x-0 xl:left-[var(--rail-w)] transition-[left] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] bottom-24 md:bottom-4 z-40 flex justify-center px-4 pointer-events-none">
           <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2 sm:gap-3 rounded-2xl sm:rounded-full border border-line bg-card/90 backdrop-blur-xl shadow-2xl px-4 sm:pl-5 sm:pr-2 py-2 motion-safe:animate-rise">
             <span className="inline-flex items-center gap-2 text-sm font-semibold text-warn" role="status">
               <span className="h-2 w-2 rounded-full bg-streak-2 motion-safe:animate-pulse-soft" aria-hidden="true"></span>

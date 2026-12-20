@@ -17,7 +17,6 @@ const TEXT: Dict<{
   edit: string;
   ofTarget: string;
   avg7: (d: string) => string;
-  noWeek: string;
   ringLabel: (pct: number, avg: string, target: string) => string;
   ringEmpty: string;
   target: (h: string) => string;
@@ -33,7 +32,6 @@ const TEXT: Dict<{
     edit: 'Edit profil',
     ofTarget: 'dari target',
     avg7: (d) => `rata-rata ${d}`,
-    noWeek: 'belum ada data 7 hari',
     ringLabel: (pct, avg, target) => `Rata-rata 7 malam ${avg}, ${pct}% dari target ${target}.`,
     ringEmpty: 'Belum ada catatan tidur dalam 7 hari terakhir.',
     target: (h) => `Target ${h} jam`,
@@ -54,7 +52,6 @@ const TEXT: Dict<{
     edit: 'Edit profile',
     ofTarget: 'of target',
     avg7: (d) => `${d} average`,
-    noWeek: 'no data in 7 days',
     ringLabel: (pct, avg, target) => `7-night average ${avg}, ${pct}% of the ${target} target.`,
     ringEmpty: 'No sleep entries in the last 7 days.',
     target: (h) => `${h} h target`,
@@ -133,18 +130,26 @@ export const ProfileHero: React.FC<{
       ></div>
 
       <div className="relative flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-8">
-        <BiometricRing value={pct / 100} label={week.length ? t.ringLabel(pct, avgText, targetText) : t.ringEmpty}>
-          <span className="font-display text-4xl font-extrabold text-ink tabular-nums leading-none">
-            {week.length ? `${pct}%` : '—'}
-          </span>
-          <span className="mt-1 text-[11px] uppercase tracking-wider font-semibold text-muted">{t.ofTarget}</span>
-          <span className="mt-1 text-xs text-bio font-semibold tabular-nums">{week.length ? t.avg7(avgText) : t.noWeek}</span>
-        </BiometricRing>
+        {week.length ? (
+          <BiometricRing value={pct / 100} label={t.ringLabel(pct, avgText, targetText)}>
+            <span className="font-display text-4xl font-extrabold text-ink tabular-nums leading-none">{`${pct}%`}</span>
+            <span className="mt-1 text-[11px] uppercase tracking-wider font-semibold text-muted">{t.ofTarget}</span>
+            <span className="mt-1 text-xs text-bio font-semibold tabular-nums">{t.avg7(avgText)}</span>
+          </BiometricRing>
+        ) : (
+          // no nights this week: a big avatar instead of an empty ring
+          <div className="relative shrink-0 self-center sm:self-auto p-[3px] rounded-full bg-linear-to-br from-bio-2 via-circadian to-streak-2 shadow-[0_0_40px_-8px_var(--lt-circadian)]">
+            <div className="w-28 h-28 rounded-full bg-card flex items-center justify-center font-display text-4xl font-extrabold text-ink">
+              {name ? initials(name) : <Icon name="bedtime" className="text-[44px] text-bio" />}
+            </div>
+            <span className="sr-only">{t.ringEmpty}</span>
+          </div>
+        )}
 
         <div className="flex-1 min-w-0 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0 flex-1 basis-56">
-              <div className="relative shrink-0 p-[2px] rounded-full bg-linear-to-br from-bio-2 via-circadian to-streak-2">
+              <div className={`relative shrink-0 p-[2px] rounded-full bg-linear-to-br from-bio-2 via-circadian to-streak-2 ${week.length ? '' : 'hidden'}`}>
                 <div className="w-12 h-12 rounded-full bg-card flex items-center justify-center font-display font-bold text-ink">
                   {name ? initials(name) : <Icon name="bedtime" className="text-[22px] text-bio" />}
                 </div>

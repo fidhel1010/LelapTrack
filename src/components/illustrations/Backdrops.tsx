@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
 import type { ActiveTab } from '../../types/index.ts';
+import { SkyGlyph } from './SkyBody.tsx';
 
 /*
  * Illustrated backdrops for the main content, a different picture on every page, in two
@@ -53,26 +54,14 @@ const Sparkles: React.FC<{ list: readonly Spot[] }> = ({ list }) => (
   </>
 );
 
-/** Crescent moon with a soft halo. */
-const Moon: React.FC<{ cx: number; cy: number; r: number }> = ({ cx, cy, r }) => {
-  const id = useId();
-  return (
-    <g>
-      <circle cx={cx} cy={cy} r={r * 2.1} className="fill-scene-glow" opacity="0.5" />
-      <circle cx={cx} cy={cy} r={r * 1.5} className="fill-scene-glow" />
-      <mask id={id}>
-        <rect x={cx - r * 2} y={cy - r * 2} width={r * 4} height={r * 4} fill="#fff" />
-        <circle cx={cx + r * 0.52} cy={cy - r * 0.4} r={r * 0.88} fill="#000" />
-      </mask>
-      <g mask={`url(#${id})`}>
-        <circle cx={cx} cy={cy} r={r} className="fill-scene-lamp" />
-        <circle cx={cx - r * 0.45} cy={cy + r * 0.36} r={r * 0.13} className="fill-scene-crater" />
-        <circle cx={cx - r * 0.18} cy={cy + r * 0.68} r={r * 0.08} className="fill-scene-crater" />
-        <circle cx={cx - r * 0.66} cy={cy - r * 0.08} r={r * 0.09} className="fill-scene-crater" />
-      </g>
-    </g>
-  );
-};
+/** The app's moon in its nightcap (the sun in the light theme), with a soft halo. */
+const Moon: React.FC<{ cx: number; cy: number; r: number }> = ({ cx, cy, r }) => (
+  <g>
+    <circle cx={cx} cy={cy} r={r * 2.1} className="fill-scene-glow" opacity="0.5" />
+    <circle cx={cx} cy={cy} r={r * 1.5} className="fill-scene-glow" />
+    <SkyGlyph cx={cx} cy={cy} r={r} />
+  </g>
+);
 
 const CLOUD = (
   <>
@@ -258,7 +247,7 @@ const TownScene: React.FC = () => (
     {(ground) => (
       <>
         <Sparkles list={[[150, 92, 5], [420, 70, 4], [620, 118, 4.5], [860, 84, 4], [1290, 120, 5], [1380, 76, 4]]} />
-        <Moon cx={1060} cy={112} r={30} />
+        {/* No moon of its own: the sky's moon/sun (SkyBody, top right) is the Dashboard's. */}
         <CloudShape x={300} y={142} s={0.45} />
         <CloudShape x={1240} y={186} s={0.32} />
         <path
@@ -301,8 +290,8 @@ const MoonWindow: React.FC = () => {
         <path d={glass} />
       </clipPath>
       <g clipPath={`url(#${id})`}>
-        <circle cx="514" cy="140" r="26" className="fill-scene-glow" />
-        <circle cx="514" cy="140" r="14" className="fill-scene-lamp" />
+        <circle cx="510" cy="146" r="28" className="fill-scene-glow" />
+        <SkyGlyph cx={510} cy={146} r={17} />
         <Sparkle x={464} y={132} s={4} />
         <Sparkle x={524} y={196} s={3.5} d={1.2} />
         <Sparkle x={470} y={212} s={3} d={2} />
@@ -591,22 +580,13 @@ const MountainScene: React.FC = () => (
 /* ------------------------------------------------------------------ */
 
 const MoonCat: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => {
-  const id = useId();
   return (
     <g transform={`translate(${x - 104 * s} ${y - 112 * s}) scale(${s})`}>
       <circle cx="104" cy="112" r="104" className="fill-scene-glow" opacity="0.45" />
       <circle cx="104" cy="112" r="84" className="fill-scene-glow" />
-      <mask id={id}>
-        <rect x="-10" y="-10" width="240" height="240" fill="#fff" />
-        <circle cx="136" cy="84" r="58" fill="#000" />
-      </mask>
-      <g mask={`url(#${id})`}>
-        <circle cx="104" cy="112" r="66" className="fill-scene-lamp" />
-        <circle cx="70" cy="128" r="7" className="fill-scene-crater" />
-        <circle cx="88" cy="156" r="5" className="fill-scene-crater" />
-        <circle cx="56" cy="100" r="5" className="fill-scene-crater" />
-      </g>
-      {/* curled up in the crescent's bowl */}
+      <SkyGlyph cx={104} cy={112} r={62} />
+      {/* the cat dozes along the moon's lower edge */}
+      <g transform="translate(16 50)">
       <path
         d="M156 128C170 132 168 147 150 145C136 144 124 143 115 141"
         className="fill-none stroke-scene-face"
@@ -620,7 +600,8 @@ const MoonCat: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }
         <path d="M112 116L119 107L120 120Z" />
       </g>
       <path d="M103 128q3.5 3 7 0" className="fill-none stroke-scene-lamp" strokeWidth="1.8" strokeLinecap="round" />
-      <Zzz x={84} y={96} s={0.7} />
+      </g>
+      <Zzz x={176} y={60} s={0.7} />
     </g>
   );
 };
@@ -888,7 +869,7 @@ const HangingStar: React.FC<{ len: number; style: React.CSSProperties }> = ({ le
 
 type Sky = { doodles: readonly Float[]; extra?: React.ReactNode };
 
-const SKIES: Record<ActiveTab, Sky> = {
+const PAGE_SKIES = {
   dashboard: {
     doodles: [
       ['zzz', 'l', 18, -8],
@@ -951,7 +932,10 @@ const SKIES: Record<ActiveTab, Sky> = {
       ['cross', 'r', 76, 6],
     ],
   },
-};
+} satisfies Record<Exclude<ActiveTab, 'admin' | 'tentang'>, Sky>;
+
+// The admin panel shares the account page's sky; the front page draws its own, but every tab needs one.
+const SKIES: Record<ActiveTab, Sky> = { ...PAGE_SKIES, admin: PAGE_SKIES.portal, tentang: PAGE_SKIES.dashboard };
 
 /** Stars of the sky layer, kept out of the page title's corner (top left). */
 const SKY_STARS: readonly Spot[] = [
@@ -965,7 +949,7 @@ export const BackdropSky: React.FC<{ tab: ActiveTab }> = ({ tab }) => {
   return (
     <div
       aria-hidden="true"
-      className="no-print pointer-events-none fixed inset-x-0 top-16 sm:top-20 bottom-0 xl:left-72 -z-10 overflow-hidden"
+      className="lt-keep no-print pointer-events-none fixed inset-x-0 top-16 sm:top-20 bottom-0 xl:left-[var(--rail-w)] transition-[left] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] -z-10 overflow-hidden"
     >
       <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full" aria-hidden="true" focusable="false">
         <Sparkles list={SKY_STARS} />
@@ -994,20 +978,22 @@ const PANORAMAS: Record<ActiveTab, React.FC> = {
   histori: MountainScene,
   profil: CloudSeaScene,
   portal: HealthScene,
+  admin: HealthScene,
+  tentang: TownScene,
 };
 
 /**
- * The page's panorama, placed last in <main>: a spacer opens room for it above the footer,
- * and a zero-height sticky box keeps it on the bottom edge of the screen while scrolling.
+ * The page's panorama, placed last in <main>: a spacer opens room for it above the footer and
+ * it sits there, at the end of the page, so it never shows through or between the cards.
  */
 export const BackdropScene: React.FC<{ tab: ActiveTab }> = ({ tab }) => {
   const Scene = PANORAMAS[tab];
   return (
     <>
-      <div aria-hidden="true" className="no-print flex-1 min-h-[clamp(8rem,17vw,15rem)]"></div>
+      <div aria-hidden="true" className="lt-keep no-print flex-1 min-h-[clamp(8rem,17vw,15rem)]"></div>
       <div
         aria-hidden="true"
-        className="no-print pointer-events-none sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-0 -z-10 h-0"
+        className="lt-keep no-print pointer-events-none relative -z-10 h-0"
       >
         <Scene />
       </div>

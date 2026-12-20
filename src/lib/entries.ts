@@ -75,7 +75,8 @@ export function defaultProfile(): UserProfile {
     targetSleepHours: 8,
     wakeTimeAnchor: '06:15',
     joinedDate: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
-    language: typeof navigator !== 'undefined' && navigator.language?.startsWith('en') ? 'en' : 'id',
+    // LelapTrack is made for Indonesian users; English stays one tap away in the header.
+    language: 'id',
     theme: 'system',
     notifications: {
       circadianBedtimeWindow: false,
@@ -94,7 +95,7 @@ export function normalizeProfile(raw: Partial<UserProfile> | null | undefined): 
     ...base,
     ...raw,
     id: typeof raw.id === 'string' && raw.id ? raw.id : base.id,
-    displayName: typeof raw.displayName === 'string' ? raw.displayName : '',
+    displayName: typeof raw.displayName === 'string' ? raw.displayName.slice(0, 60) : '',
     email: typeof raw.email === 'string' ? raw.email : '',
     timezone: raw.timezone && isValidTimezone(raw.timezone) ? raw.timezone : base.timezone,
     targetSleepHours: target >= 4 && target <= 12 ? target : base.targetSleepHours,

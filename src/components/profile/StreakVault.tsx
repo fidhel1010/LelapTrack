@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ActiveTab, SleepLogEntry, UserProfile } from '../../types/index.ts';
 import { Dict, useText } from '../../i18n/context.tsx';
 import { currentStreak, longestStreak } from '../../lib/insights.ts';
@@ -16,6 +16,9 @@ const TEXT: Dict<{
   nights: (n: number) => string;
   unlocked: (n: number, total: number) => string;
   locked: string;
+  unlockedTag: string;
+  pick: string;
+  close: string;
   progress: (current: number, goal: number, unit: BadgeState['unit']) => string;
   badges: Record<BadgeId, BadgeCopy>;
 }> = {
@@ -27,6 +30,9 @@ const TEXT: Dict<{
     nights: (n) => `${n} malam`,
     unlocked: (n, total) => `${n}/${total} terbuka`,
     locked: 'Terkunci',
+    unlockedTag: 'Terbuka',
+    pick: 'Ketuk lencana untuk melihat syarat dan cara membukanya.',
+    close: 'Tutup',
     progress: (c, g, unit) => (unit === 'points' ? `skor ${c}/${g}` : unit === 'steps' ? `${c}/${g}` : `${c}/${g} malam`),
     badges: {
       'first-entry': { title: 'Catatan pertama', hint: 'Catat satu malam di Jurnal Harian.', done: 'Jurnal tidurmu sudah dimulai.', action: 'Buka jurnal' },
@@ -45,6 +51,9 @@ const TEXT: Dict<{
     nights: (n) => `${n} ${n === 1 ? 'night' : 'nights'}`,
     unlocked: (n, total) => `${n}/${total} unlocked`,
     locked: 'Locked',
+    unlockedTag: 'Unlocked',
+    pick: 'Tap a badge to see what unlocks it.',
+    close: 'Close',
     progress: (c, g, unit) => (unit === 'points' ? `score ${c}/${g}` : unit === 'steps' ? `${c}/${g}` : `${c}/${g} nights`),
     badges: {
       'first-entry': { title: 'First entry', hint: 'Log one night in the Daily Journal.', done: 'Your sleep journal has begun.', action: 'Open journal' },
@@ -89,6 +98,8 @@ export const StreakVault: React.FC<{
   const unlockedCount = vault.filter((b) => b.unlocked).length;
   const now = currentStreak(logs, today);
   const best = longestStreak(logs);
+  const [open, setOpen] = useState<BadgeId | null>(null);
+  const sel = vault.find((b) => b.id === open) ?? null;
 
   const go = (id: BadgeId) => {
     const target = ACTIONS[id];
@@ -110,80 +121,104 @@ export const StreakVault: React.FC<{
         </span>
       </header>
 
-      <div className="grid grid-cols-2 gap-3">
-        <div className="relative overflow-hidden rounded-2xl border border-streak-2/35 bg-streak-2/10 p-4">
-          <div aria-hidden="true" className="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-streak-2/25 blur-2xl"></div>
-          <Icon name="local_fire_department" filled className={`relative text-[26px] text-streak ${now > 0 ? 'motion-safe:animate-pulse-soft' : ''}`} />
-          <p className="relative mt-1 font-display text-3xl font-extrabold text-ink tabular-nums leading-none">{now}</p>
-          <p className="relative mt-1 text-[11px] uppercase tracking-wider font-semibold text-streak">{t.current}</p>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:items-start">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="relative overflow-hidden rounded-2xl border border-streak-2/35 bg-streak-2/10 p-4">
+            <div aria-hidden="true" className="absolute -right-6 -top-6 h-20 w-20 rounded-full bg-streak-2/25 blur-2xl"></div>
+            <Icon name="local_fire_department" filled className={`relative text-[24px] text-streak ${now > 0 ? 'motion-safe:animate-pulse-soft' : ''}`} />
+            <p className="relative mt-1 font-display text-3xl font-extrabold text-ink tabular-nums leading-none">{now}</p>
+            <p className="relative mt-1 text-[10px] uppercase tracking-wider font-semibold text-streak">{t.current}</p>
+          </div>
+          <div className="rounded-2xl border border-line bg-soft/60 p-4">
+            <Icon name="military_tech" className="text-[24px] text-brand" />
+            <p className="mt-1 font-display text-3xl font-extrabold text-ink tabular-nums leading-none">{best}</p>
+            <p className="mt-1 text-[10px] uppercase tracking-wider font-semibold text-muted">{t.best}</p>
+          </div>
+          <p className="sr-only">
+            {t.current}: {t.nights(now)}. {t.best}: {t.nights(best)}.
+          </p>
         </div>
-        <div className="rounded-2xl border border-line bg-soft/60 p-4">
-          <Icon name="military_tech" className="text-[26px] text-brand" />
-          <p className="mt-1 font-display text-3xl font-extrabold text-ink tabular-nums leading-none">{best}</p>
-          <p className="mt-1 text-[11px] uppercase tracking-wider font-semibold text-muted">{t.best}</p>
-        </div>
-      </div>
-      <p className="sr-only">
-        {t.current}: {t.nights(now)}. {t.best}: {t.nights(best)}.
-      </p>
 
-      <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
-        {vault.map((b) => {
-          const copy = t.badges[b.id];
-          return (
-            <li
-              key={b.id}
-              className={`group relative flex flex-col gap-2 rounded-2xl border p-3.5 transition-colors ${
-                b.unlocked ? 'border-bio-2/35 bg-linear-to-br from-bio-2/10 to-circadian/10' : 'border-line bg-soft/40'
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <span
-                  className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                    b.unlocked
-                      ? 'bg-linear-to-br from-bio-2 to-circadian text-white shadow-[0_0_18px_-4px_var(--lt-bio-2)]'
-                      : 'bg-soft-2 text-subtle'
-                  }`}
-                >
-                  <Icon name={ICONS[b.id]} filled={b.unlocked} className="text-[20px]" />
-                  {!b.unlocked && (
-                    <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-card border border-line">
-                      <Icon name="lock" className="text-[11px] text-subtle" />
-                    </span>
-                  )}
-                </span>
-                <div className="min-w-0">
-                  <p className={`text-sm font-semibold leading-tight ${b.unlocked ? 'text-ink' : 'text-muted'}`}>{copy.title}</p>
-                  {!b.unlocked && <p className="text-[10px] uppercase tracking-wider text-subtle font-semibold">{t.locked}</p>}
-                </div>
-              </div>
-              <p className="text-[11px] text-muted leading-relaxed">{b.unlocked ? copy.done : copy.hint}</p>
-              {!b.unlocked && (
-                <>
-                  <div className="flex items-center gap-2">
-                    <div className="h-1.5 flex-1 rounded-full bg-soft-2 overflow-hidden" aria-hidden="true">
-                      <div
-                        className="h-full rounded-full bg-linear-to-r from-streak-2 to-bio-2"
-                        style={{ width: `${(b.current / b.goal) * 100}%` }}
-                      ></div>
-                    </div>
-                    <span className="text-[10px] text-subtle tabular-nums">{t.progress(b.current, b.goal, b.unit)}</span>
-                  </div>
+        <div className="space-y-3">
+          <ul className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            {vault.map((b) => {
+              const copy = t.badges[b.id];
+              const active = open === b.id;
+              return (
+                <li key={b.id}>
                   <button
                     type="button"
-                    onClick={() => go(b.id)}
-                    className="self-start inline-flex items-center gap-1 rounded-full text-[11px] font-semibold text-brand hover:underline"
-                    aria-label={`${copy.action}: ${copy.title}`}
+                    aria-expanded={active}
+                    aria-controls="vault-detail"
+                    onClick={() => setOpen(active ? null : b.id)}
+                    className={`flex h-full w-full flex-col items-center gap-1.5 rounded-2xl border px-1.5 py-3 text-center transition-colors ${
+                      active
+                        ? 'border-brand-3 bg-brand-3/15'
+                        : b.unlocked
+                          ? 'border-bio-2/35 bg-linear-to-br from-bio-2/10 to-circadian/10 hover:border-bio-2/60'
+                          : 'border-line bg-soft/40 hover:border-line-strong'
+                    }`}
                   >
-                    {copy.action}
+                    <span
+                      className={`relative flex h-10 w-10 items-center justify-center rounded-xl ${
+                        b.unlocked
+                          ? 'bg-linear-to-br from-bio-2 to-circadian text-white shadow-[0_0_18px_-4px_var(--lt-bio-2)]'
+                          : 'bg-soft-2 text-subtle'
+                      }`}
+                    >
+                      <Icon name={ICONS[b.id]} filled={b.unlocked} className="text-[20px]" />
+                      {!b.unlocked && (
+                        <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-card border border-line">
+                          <Icon name="lock" className="text-[11px] text-subtle" />
+                        </span>
+                      )}
+                    </span>
+                    <span className={`text-[11px] font-semibold leading-tight ${b.unlocked ? 'text-ink' : 'text-muted'}`}>{copy.title}</span>
+                    <span className="sr-only">{b.unlocked ? t.unlockedTag : t.locked}</span>
+                    {!b.unlocked && (
+                      <span className="h-1 w-10 rounded-full bg-soft-2 overflow-hidden" aria-hidden="true">
+                        <span
+                          className="block h-full rounded-full bg-linear-to-r from-streak-2 to-bio-2"
+                          style={{ width: `${(b.current / b.goal) * 100}%` }}
+                        ></span>
+                      </span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div id="vault-detail" aria-live="polite" className="rounded-2xl border border-line bg-soft/50 px-4 py-3 text-xs text-muted leading-relaxed">
+            {sel ? (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <p className="min-w-0 flex-1 basis-48">
+                  <span className="font-semibold text-ink">{t.badges[sel.id].title}</span>
+                  {' · '}
+                  {sel.unlocked ? t.badges[sel.id].done : t.badges[sel.id].hint}
+                  {!sel.unlocked && <span className="ml-1 text-subtle tabular-nums">({t.progress(sel.current, sel.goal, sel.unit)})</span>}
+                </p>
+                {!sel.unlocked && (
+                  <button
+                    type="button"
+                    onClick={() => go(sel.id)}
+                    className="inline-flex items-center gap-1 rounded-full text-[11px] font-semibold text-brand hover:underline"
+                    aria-label={`${t.badges[sel.id].action}: ${t.badges[sel.id].title}`}
+                  >
+                    {t.badges[sel.id].action}
                     <Icon name="arrow_forward" className="text-[14px]" />
                   </button>
-                </>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+                )}
+              </div>
+            ) : (
+              <p className="flex items-center gap-2">
+                <Icon name="touch_app" className="text-[16px] text-brand" />
+                {t.pick}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
     </Card>
   );
 };

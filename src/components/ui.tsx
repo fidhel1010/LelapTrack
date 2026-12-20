@@ -27,7 +27,7 @@ export const Button: React.FC<
   <button
     type={type}
     className={`inline-flex items-center justify-center gap-2 border rounded-control font-sans uppercase tracking-wider font-semibold transition-[color,background-color,border-color,box-shadow,transform,filter] duration-200 disabled:opacity-50 disabled:pointer-events-none ${
-      size === 'sm' ? 'px-3 py-2 text-[11px]' : 'px-4 py-3 text-xs'
+      size === 'sm' ? 'min-h-10 px-3 py-2 text-[11px]' : 'min-h-11 px-4 py-3 text-xs'
     } ${VARIANTS[variant]} ${className}`}
     {...rest}
   >
@@ -103,10 +103,13 @@ export const PageHeader: React.FC<{
               <button
                 type="button"
                 onClick={onBack}
-                className="inline-flex items-center gap-1 rounded-full px-2 py-1 -mx-1 text-brand hover:bg-soft font-semibold uppercase tracking-wider transition-colors"
+                aria-label={backLabel}
+                title={backLabel}
+                className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-1 rounded-full px-2 py-1 -mx-1 text-brand hover:bg-soft font-semibold uppercase tracking-wider whitespace-nowrap transition-colors"
               >
                 <Icon name="arrow_back" className="text-[16px]" />
-                <span>{backLabel}</span>
+                {/* Phones show just the arrow, so the page name keeps its room. */}
+                <span className="hidden sm:inline">{backLabel}</span>
               </button>
               <span className="h-4 w-px bg-line-strong" aria-hidden="true"></span>
             </>
@@ -221,10 +224,11 @@ export const EmptyState: React.FC<{
   </Card>
 );
 
-export const Field: React.FC<{ id: string; label: string; hint?: string; required?: boolean; children: React.ReactNode }> = ({
+export const Field: React.FC<{ id: string; label: string; hint?: string; error?: string; required?: boolean; children: React.ReactNode }> = ({
   id,
   label,
   hint,
+  error,
   required,
   children,
 }) => (
@@ -233,6 +237,12 @@ export const Field: React.FC<{ id: string; label: string; hint?: string; require
       {label} {required && <span className="text-danger" aria-hidden="true">*</span>}
     </label>
     {children}
+    {error && (
+      <span id={`${id}-error`} className="flex items-center gap-1 text-xs font-semibold text-danger">
+        <Icon name="error" className="text-[16px]" />
+        {error}
+      </span>
+    )}
     {hint && (
       <span id={`${id}-hint`} className="text-[11px] text-muted">
         {hint}
@@ -264,7 +274,7 @@ export const Toggle: React.FC<{
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`shrink-0 w-11 h-6 rounded-full border relative transition-colors duration-200 ${
+      className={`shrink-0 w-11 h-6 rounded-full border relative transition-colors duration-200 before:absolute before:-inset-x-1 before:-inset-y-2.5 before:content-[''] ${
         checked ? 'bg-linear-to-r from-bio-2 to-circadian border-transparent' : 'bg-soft-2 border-line-strong'
       }`}
     >

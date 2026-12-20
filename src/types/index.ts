@@ -51,7 +51,9 @@ export type ActiveTab =
   | 'kalkulator-siklus'
   | 'histori'
   | 'profil'
-  | 'portal';
+  | 'portal'
+  | 'admin'
+  | 'tentang';
 
 export const ACTIVE_TABS: ActiveTab[] = [
   'dashboard',
@@ -60,7 +62,20 @@ export const ACTIVE_TABS: ActiveTab[] = [
   'histori',
   'profil',
   'portal',
+  'admin',
+  'tentang',
 ];
+
+/** Habits that can be logged with one tap; the same habits as in the journal's hygiene factors. */
+export type ActivityKind = 'coffee' | 'exercise' | 'screen' | 'dark_room';
+
+export type ActivityEntry = {
+  id: string;
+  kind: ActivityKind;
+  at: string; // ISO time
+  /** False until the server has it (only used while signed in). */
+  synced?: boolean;
+};
 
 export type ToastType = 'success' | 'info' | 'warning' | 'error';
 export type TriggerToast = (title: string, description: string, type?: ToastType) => void;

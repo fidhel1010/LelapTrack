@@ -68,3 +68,34 @@ export const ACTIVITY_TOAST: Record<Language, { logged: (what: string, time: str
     offlineBody: 'Saved on this device; it is sent automatically once the server is reachable.',
   },
 };
+
+function minutesOf(hhmm: string): number {
+  const [h, m] = hhmm.split(':').map((n) => parseInt(n, 10) || 0);
+  return h * 60 + m;
+}
+
+function dayBefore(date: string): string {
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Habits tapped in on the Dashboard during the night a journal entry describes: from noon of the
+ * day before `wakeDate` up to `wakeTime`. Caffeine only counts from 14:00, as the journal's hint says.
+ */
+export function habitsForNight(list: ActivityEntry[], wakeDate: string, wakeTime: string, timezone: string): Set<ActivityKind> {
+  const evening = dayBefore(wakeDate);
+  const wakeAt = minutesOf(wakeTime);
+  const found = new Set<ActivityKind>();
+  for (const a of list) {
+    const when = new Date(a.at);
+    const day = todayInTimezone(timezone, when);
+    const at = minutesOf(activityClock(a.at, timezone));
+    const inNight = (day === evening && at >= 12 * 60) || (day === wakeDate && at < wakeAt);
+    if (!inNight) continue;
+    if (a.kind === 'coffee' && day === evening && at < 14 * 60) continue;
+    found.add(a.kind);
+  }
+  return found;
+}

@@ -1,4 +1,6 @@
 import React, { useId } from 'react';
+import { ClinicNightScene, LelapFigure, SariFigure } from './Characters.tsx';
+import { SkyGlyph } from './SkyBody.tsx';
 
 /*
  * Original cartoon illustrations for LelapTrack's health theme, drawn as inline SVG.
@@ -184,10 +186,7 @@ const PatientBed: React.FC<{ x?: number; y?: number; width?: number; height?: nu
 const Moon: React.FC<{ cx: number; cy: number; r: number }> = ({ cx, cy, r }) => (
   <g>
     <circle cx={cx} cy={cy} r={r * 1.9} fill={MOON} opacity="0.12" />
-    <path
-      d={`M${cx + r * 0.3} ${cy - r} a${r} ${r} 0 1 0 ${r * 0.7} ${r * 1.72} a${r * 0.78} ${r * 0.78} 0 1 1 ${-r * 0.7} ${-r * 1.72} z`}
-      fill={MOON}
-    />
+    <SkyGlyph cx={cx} cy={cy} r={r} />
   </g>
 );
 
@@ -240,61 +239,8 @@ export const SleepingPatientCartoon: React.FC<{ className?: string }> = ({ class
   </svg>
 );
 
-/** Dr. Lelap checking on a sleeping patient: window with the moon, heart-rate monitor, bed. */
-export const SleepClinicScene: React.FC<{ className?: string }> = ({ className = '' }) => {
-  const id = useId();
-  return (
-    <svg viewBox="0 0 440 270" className={className} aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#1e1b4b" />
-          <stop offset="100%" stopColor="#3730a3" />
-        </linearGradient>
-        <clipPath id={`${id}-frame`}>
-          <rect x="0" y="0" width="440" height="270" />
-        </clipPath>
-      </defs>
-      <g clipPath={`url(#${id}-frame)`}>
-        <ellipse cx="236" cy="168" rx="210" ry="98" className="fill-bio-2" opacity="0.09" />
-        <ellipse cx="150" cy="118" rx="128" ry="82" className="fill-circadian" opacity="0.09" />
-
-        {/* night window */}
-        <rect x="40" y="18" width="104" height="88" rx="16" fill={`url(#${id}-sky)`} />
-        <Moon cx={121} cy={41} r={11} />
-        <Sparkle x={60} y={36} size={3.5} className={STAR} />
-        <Sparkle x={74} y={84} size={3} className={STAR} delay="0.8s" />
-        <Sparkle x={124} y={86} size={3.5} className="fill-bio-2" delay="1.4s" />
-        <rect x="40" y="18" width="104" height="88" rx="16" fill="none" stroke="#e0e7ff" strokeWidth="5" />
-        <path d="M92 21V103M43 62H141" stroke="#e0e7ff" strokeWidth="4" />
-
-        {/* heart-rate monitor */}
-        <rect x="44" y="162" width="4" height="80" rx="2" fill="#94a3b8" />
-        <ellipse cx="46" cy="244" rx="20" ry="4.5" fill="#94a3b8" />
-        <rect x="12" y="118" width="70" height="46" rx="9" fill="#0f172a" stroke="#94a3b8" strokeWidth="3" />
-        <path
-          d="M19 146h12l4-10 5 20 5-16 4 6h22"
-          fill="none"
-          stroke="#2dd4bf"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeDasharray="100 100"
-          className="motion-safe:animate-ecg"
-        />
-        <path d="M70 127 C70 124.5 66.5 124 66.5 126.3 C66.5 128.3 70 130 70 131 C70 130 73.5 128.3 73.5 126.3 C73.5 124 70 124.5 70 127 Z" fill={HEART} />
-        <text x="20" y="131" fontSize="9" fontWeight="700" fill="#cbd5e1" fontFamily="Inter, sans-serif">
-          58 bpm
-        </text>
-
-        <HealthCross x={420} y={40} size={12} delay="0.4s" />
-        <Heart x={396} y={92} scale={1.2} delay="1.2s" />
-
-        <DoctorFigure x={282} y={80} width={160} height={192} />
-        <PatientBed x={84} y={88} />
-      </g>
-    </svg>
-  );
-};
+/** Clinic room at night: the child asleep, the heart monitor, dr. Lelap waving (see Characters.tsx). */
+export const SleepClinicScene = ClinicNightScene;
 
 const Tree: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
@@ -397,59 +343,8 @@ const SARI_SKIN_SHADE = '#c48760';
 const HIJAB = '#4338ca';
 const HIJAB_SHADE = '#3730a3';
 
-/** Dr. Sari, waist up: hijab, white coat, a sleep chart on her tablet, one finger raised for a tip. */
-const DoctorSariFigure: React.FC<{ x?: number; y?: number; width?: number; height?: number }> = ({
-  x = 0,
-  y = 0,
-  width = 200,
-  height = 240,
-}) => (
-  <svg x={x} y={y} width={width} height={height} viewBox="0 0 200 240" overflow="visible">
-    {/* white coat */}
-    <path d="M40 242 C40 190 62 158 100 158 C138 158 160 190 160 242 Z" fill={WHITE} />
-    <path d="M100 206 V242" stroke={COAT_SHADE} strokeWidth="3" />
-    <rect x="120" y="212" width="22" height="16" rx="4" fill={COAT_SHADE} />
-    <rect x="126" y="202" width="4" height="14" rx="2" className="fill-bio-2" />
-    {/* hijab: hood behind the face and a drape over the chest */}
-    <path d="M100 50 C62 50 50 84 52 114 C54 142 66 160 82 168 L118 168 C134 160 146 142 148 114 C150 84 138 50 100 50 Z" fill={HIJAB} />
-    <path d="M60 134 C66 160 84 172 100 172 C116 172 134 160 140 134 C150 156 152 180 144 206 C124 216 76 216 56 206 C48 180 50 156 60 134 Z" fill={HIJAB} />
-    <path d="M70 188 C84 198 116 198 130 188" fill="none" stroke={HIJAB_SHADE} strokeWidth="3" strokeLinecap="round" />
-    {/* face, framed by the front edge of the hijab */}
-    <ellipse cx="100" cy="112" rx="31" ry="34" fill={SARI_SKIN} />
-    <path d="M66 106 C64 74 82 62 100 62 C118 62 136 74 134 106 C128 88 116 80 100 80 C84 80 72 88 66 106 Z" fill={HIJAB} />
-    <path d="M71 99 C77 86 88 81 100 81 C112 81 123 86 129 99" fill="none" stroke="#6366f1" strokeWidth="2.5" strokeLinecap="round" />
-    <path d="M81 101 q7 -4 14 0 M105 101 q7 -4 14 0" fill="none" stroke="#3b2418" strokeWidth="2.4" strokeLinecap="round" />
-    <circle cx="88" cy="111" r="3.6" fill={INK} />
-    <circle cx="112" cy="111" r="3.6" fill={INK} />
-    <circle cx="89.2" cy="109.8" r="1.1" fill={WHITE} />
-    <circle cx="113.2" cy="109.8" r="1.1" fill={WHITE} />
-    <circle cx="78" cy="125" r="5.5" fill={CHEEK} />
-    <circle cx="122" cy="125" r="5.5" fill={CHEEK} />
-    <path d="M91 127 Q100 135 109 127" fill="none" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
-    {/* stethoscope over the drape */}
-    <path d="M80 172 C74 196 84 214 100 218 C116 214 126 196 120 172" fill="none" stroke="#334155" strokeWidth="4" strokeLinecap="round" />
-    <circle cx="100" cy="222" r="7" fill="#cbd5e1" stroke="#334155" strokeWidth="3" />
-    {/* tablet with a sleep-stage chart */}
-    <g transform="rotate(-10 70 206)">
-      <rect x="40" y="184" width="60" height="44" rx="7" fill="#1e1b4b" />
-      <rect x="45" y="189" width="50" height="34" rx="3" fill="#312e81" />
-      <rect x="50" y="205" width="6" height="13" rx="2" className="fill-bio-2" />
-      <rect x="59" y="199" width="6" height="19" rx="2" className="fill-bio-2" opacity="0.75" />
-      <rect x="68" y="208" width="6" height="10" rx="2" fill="#a5b4fc" />
-      <rect x="77" y="196" width="6" height="22" rx="2" fill="#a5b4fc" opacity="0.85" />
-      <path d="M87 194 a4.5 4.5 0 1 0 4.5 6 a3.5 3.5 0 1 1 -4.5 -6 z" fill={MOON} />
-    </g>
-    <circle cx="97" cy="215" r="8.5" fill={SARI_SKIN} />
-    {/* raised hand: "here's a tip" */}
-    <g className="motion-safe:animate-float">
-      <path d="M144 186 L164 134" stroke={WHITE} strokeWidth="22" strokeLinecap="round" />
-      <path d="M161 141 L164 134" stroke={COAT_SHADE} strokeWidth="22" />
-      <circle cx="166" cy="122" r="11" fill={SARI_SKIN} />
-      <rect x="163" y="98" width="7" height="20" rx="3.5" fill={SARI_SKIN} />
-      <path d="M158 124 q4 4 10 2" fill="none" stroke={SARI_SKIN_SHADE} strokeWidth="2" strokeLinecap="round" />
-    </g>
-  </svg>
-);
+/** Dr. Sari, waist up — drawn in Characters.tsx after the reference art. */
+export const DoctorSariFigure = SariFigure;
 
 /** Dr. Sari sharing a sleep tip, with a moon in her speech bubble. */
 export const DoctorSariCartoon: React.FC<{ className?: string }> = ({ className = '' }) => (
@@ -529,6 +424,22 @@ const NurseFigure: React.FC<{ x?: number; y?: number; width?: number; height?: n
     <path d="M139 199 a6 6 0 1 0 6 8.4 a4.6 4.6 0 1 1 -6 -8.4 z" className="fill-circadian" />
     <circle cx="127" cy="211" r="9" fill={NURSE_SKIN} />
   </svg>
+);
+
+/** dr. Lelap waving hello with his clipboard. */
+export const DoctorLelapCartoon: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <Portrait
+    className={className}
+    decor={
+      <>
+        <HealthCross x={26} y={88} size={12} delay="0.8s" />
+        <Sparkle x={196} y={40} size={4.5} className={STAR} delay="1.4s" />
+        <Heart x={200} y={168} scale={1.1} delay="0.4s" />
+      </>
+    }
+  >
+    <LelapFigure x={10} y={14} />
+  </Portrait>
 );
 
 /** Ners Bima with a mug of warm milk before bed. */

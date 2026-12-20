@@ -19,84 +19,88 @@
  * circadian) are for backgrounds, strokes and glows, never for small text.
  */
 :root {
-  --lt-page: #f5f7fc;
-  --lt-card: #ffffff;
-  --lt-soft: #eef2fa;
-  --lt-soft-2: #e4e9f5;
-  --lt-line: #e2e7f0;
-  --lt-line-strong: #c9d1e0;
-  --lt-ink: #0f172a;
-  --lt-muted: #3f4759;
-  --lt-subtle: #5b6478;
-  --lt-brand: #4338ca;
-  --lt-brand-2: #4f46e5;
-  --lt-brand-3: #6366f1;
+  --lt-page: #f4e4e6;
+  --lt-card: #fffaf6;
+  --lt-soft: #faeee8;
+  --lt-soft-2: #f3e2db;
+  --lt-line: #ecdad2;
+  --lt-line-strong: #dcc3b9;
+  --lt-ink: #2a1d33;
+  --lt-muted: #54445a;
+  --lt-subtle: #6f5d74;
+  --lt-brand: #4c35b8;
+  --lt-brand-2: #5a45d6;
+  --lt-brand-3: #7c5ce6;
   --lt-on-brand: #ffffff;
-  --lt-footer: #eef2fa;
+  --lt-footer: #efdfe3;
   --lt-ok: #047857;
   --lt-ok-bg: #ecfdf5;
   --lt-warn: #b45309;
   --lt-warn-bg: #fffbeb;
   --lt-danger: #ba1a1a;
   --lt-danger-bg: #ffdad6;
-  --lt-chart-grid: #d5dce8;
+  --lt-chart-grid: #e8d4cc;
 
   /* Biometric accents */
   --lt-bio: #0f766e;
   --lt-bio-2: #14b8a6;
   --lt-streak: #92400e;
   --lt-streak-2: #f59e0b;
-  --lt-circadian: #6366f1;
+  --lt-circadian: #8b5cf6;
+
+  /* Dusk sky behind everything (light theme): peach horizon up top, lavender below */
+  --lt-sky: linear-gradient(180deg, #f8d5c2 0%, #f3d3dc 34%, #e8d4ec 68%, #dcd3f0 100%);
 
   /* Aura (mesh glow behind the app): teal, indigo, amber, lavender */
-  --lt-aura-1: rgba(20, 184, 166, 0.16);
-  --lt-aura-2: rgba(99, 102, 241, 0.15);
-  --lt-aura-3: rgba(99, 102, 241, 0.08);
-  --lt-aura-4: rgba(20, 184, 166, 0.1);
+  --lt-aura-1: rgba(251, 146, 60, 0.18);
+  --lt-aura-2: rgba(167, 139, 250, 0.2);
+  --lt-aura-3: rgba(236, 72, 153, 0.1);
+  --lt-aura-4: rgba(245, 158, 11, 0.12);
 
   /* Background texture: circadian rings + dot grid (light), rings + stars (dark) */
-  --lt-texture: repeating-radial-gradient(circle at 88% -6%, transparent 0 94px, rgba(79, 70, 229, 0.09) 94px 95.5px, transparent 95.5px 96px),
-    radial-gradient(circle, rgba(15, 23, 42, 0.08) 0 1px, transparent 1.6px);
+  --lt-texture: repeating-radial-gradient(circle at 88% -6%, transparent 0 94px, rgba(219, 112, 147, 0.12) 94px 95.5px, transparent 95.5px 96px),
+    radial-gradient(circle, rgba(120, 60, 90, 0.08) 0 1px, transparent 1.6px);
   --lt-texture-size: 100% 100%, 28px 28px;
 
   /* Layered glass surface */
   --lt-surface-hi: rgba(255, 255, 255, 0);
-  --lt-surface-alpha: 92%;
-  --lt-surface-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(15, 23, 42, 0.04),
-    0 16px 36px -22px rgba(15, 23, 42, 0.22);
+  --lt-surface-alpha: 90%;
+  --lt-surface-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(90, 40, 60, 0.05),
+    0 18px 38px -22px rgba(90, 40, 70, 0.28);
 
   /*
    * Page backdrops (illustrations behind the main content). Opaque, so layered hills and
    * buildings never darken each other; the ground (near -> base) fades into the footer navy.
-   * Lavender by day; pale yellow stays reserved for the moon, stars and lamplight.
+   * Dusk in the light theme (rose and lavender hills); pale yellow stays reserved for the moon, stars and lamplight.
    */
-  --lt-scene-far: #e7eafc;
-  --lt-scene-mid: #d5dbf9;
-  --lt-scene-near: #aeb8ef;
-  --lt-scene-base: #131c42;
-  --lt-scene-ink: #8994df;
-  --lt-scene-face: #7f8ad9;
-  --lt-scene-doodle: #c3caf5;
-  --lt-scene-soft: #ffffff;
-  --lt-scene-soft-2: #e6e9fc;
-  --lt-scene-accent: #c2caf6;
-  --lt-scene-night: #c9d0f6;
-  --lt-scene-tree: #9fdcd3;
-  --lt-scene-tree-2: #6fcabd;
+  --lt-scene-far: #efd3df;
+  --lt-scene-mid: #dfc3e2;
+  --lt-scene-near: #bea5dc;
+  --lt-scene-base: #4b3468;
+  --lt-scene-ink: #a084cf;
+  --lt-scene-face: #9277c6;
+  --lt-scene-doodle: #e4c9e4;
+  --lt-scene-soft: #fff6f1;
+  --lt-scene-soft-2: #f5e1e8;
+  --lt-scene-accent: #e6c8e2;
+  --lt-scene-night: #e9cde2;
+  --lt-scene-tree: #d1a9cf;
+  --lt-scene-tree-2: #ad8bc9;
   --lt-scene-teal: #14b8a6;
   --lt-scene-teal-glow: rgba(20, 184, 166, 0.2);
   --lt-scene-lamp: #fde68a;
-  --lt-scene-glow: rgba(253, 230, 138, 0.55);
+  --lt-scene-glow: rgba(251, 191, 90, 0.5);
   --lt-scene-crater: rgba(217, 158, 30, 0.3);
-  --lt-scene-star: #aab4f3;
-  --lt-scene-cloud: #ffffff;
-  --lt-scene-cloud-shade: #e2e6fb;
+  --lt-scene-star: #f2b39a;
+  --lt-scene-cloud: #fff3ec;
+  --lt-scene-cloud-shade: #f2d6d6;
   --lt-scene-cloud-alpha: 1;
 
   color-scheme: light;
 }
 
 .dark {
+  --lt-sky: none;
   --lt-page: #070b14;
   --lt-card: #0d1322;
   --lt-soft: #121a2d;
@@ -575,6 +579,12 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0.09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   background-size: 180px 180px;
 }
+/* light theme: the dusk sky stays put while the page scrolls */
+:root:not(.dark) .bg-page {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0.09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"), var(--lt-sky);
+  background-size: 180px 180px, 100% 100%;
+  background-attachment: scroll, fixed;
+}
 
 .bg-page::before,
 .bg-page::after {
@@ -714,7 +724,7 @@ body {
     linear-gradient(160deg, #1e1b4b 0%, #172554 55%, #0f172a 100%);
 }
 
-/* Night-sky header band (same in both themes, so it always stands apart from the page). */
+/* Night-sky header band (dark theme); the light theme turns it to dusk further down. */
 .night-band {
   background-color: #131c42;
   background-image: radial-gradient(36rem 9rem at 60% 0%, rgba(99, 102, 241, 0.45), transparent 70%),
@@ -728,6 +738,25 @@ body {
   background-image: radial-gradient(22rem 18rem at 0% 0%, rgba(99, 102, 241, 0.3), transparent 70%),
     radial-gradient(20rem 16rem at 100% 100%, rgba(20, 184, 166, 0.16), transparent 70%),
     linear-gradient(180deg, #172554 0%, #1e1b4b 55%, #0f172a 100%);
+}
+
+/* Light theme: the same bands at dusk, plum with a peach glow where the sun has just set. */
+:root:not(.dark) .night-panel {
+  background-image: radial-gradient(120% 90% at 85% 0%, rgba(251, 146, 60, 0.45), transparent 60%),
+    radial-gradient(90% 70% at 0% 100%, rgba(236, 72, 153, 0.3), transparent 65%),
+    linear-gradient(160deg, #5e3470 0%, #4b2d66 55%, #33204f 100%);
+}
+:root:not(.dark) .night-band {
+  background-color: #4a2c5e;
+  background-image: radial-gradient(36rem 9rem at 62% 0%, rgba(251, 146, 60, 0.38), transparent 70%),
+    radial-gradient(24rem 8rem at 10% 100%, rgba(236, 72, 153, 0.26), transparent 70%),
+    linear-gradient(100deg, #432a66 0%, #5e3470 50%, #7a3f66 100%);
+}
+:root:not(.dark) .night-rail {
+  background-color: #4a2c5e;
+  background-image: radial-gradient(22rem 18rem at 0% 0%, rgba(251, 146, 60, 0.26), transparent 70%),
+    radial-gradient(20rem 16rem at 100% 100%, rgba(236, 72, 153, 0.18), transparent 70%),
+    linear-gradient(180deg, #5e3470 0%, #4b2d66 55%, #33204f 100%);
 }
 
 .header-stars,
@@ -975,3 +1004,98 @@ button:disabled {
     display: none;
   }
 }
+
+/*
+ * Smooth page changes (View Transitions). The header, side menu and phone tab bar stay put
+ * (the menu's highlight glides to the new item); only the page itself moves: down the menu it
+ * slides in from the right, back up the menu from the left, and the page sky cross-fades.
+ */
+#main > :not(.lt-keep) { view-transition-name: lt-page; }
+#lt-rail { view-transition-name: lt-rail; }
+.lt-vt-header { view-transition-name: lt-header; }
+.lt-vt-tabbar { view-transition-name: lt-tabbar; }
+
+::view-transition-old(lt-header),
+::view-transition-old(lt-rail),
+::view-transition-old(lt-tabbar) { display: none; }
+::view-transition-new(lt-header),
+::view-transition-new(lt-rail),
+::view-transition-new(lt-tabbar) { animation: none; }
+::view-transition-group(lt-header),
+::view-transition-group(lt-rail),
+::view-transition-group(lt-tabbar) { z-index: 2; }
+
+::view-transition-old(root) { animation: lt-vt-fade-out .3s ease both; }
+::view-transition-new(root) { animation: lt-vt-fade-in .45s ease both; }
+
+::view-transition-group(lt-page) { animation-duration: .5s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+::view-transition-old(lt-page) { animation: lt-vt-out .28s cubic-bezier(.4,0,1,1) both; }
+::view-transition-new(lt-page) { animation: lt-vt-in .52s cubic-bezier(.2,.8,.2,1) .06s both; }
+html[data-nav-dir='forward']::view-transition-old(lt-page) { animation-name: lt-vt-out-left; }
+html[data-nav-dir='forward']::view-transition-new(lt-page) { animation-name: lt-vt-in-right; }
+html[data-nav-dir='back']::view-transition-old(lt-page) { animation-name: lt-vt-out-right; }
+html[data-nav-dir='back']::view-transition-new(lt-page) { animation-name: lt-vt-in-left; }
+
+@keyframes lt-vt-fade-out { to { opacity: 0; } }
+@keyframes lt-vt-fade-in { from { opacity: 0; } }
+@keyframes lt-vt-out { to { opacity: 0; transform: scale(.985); filter: blur(4px); } }
+@keyframes lt-vt-in { from { opacity: 0; transform: translateY(14px) scale(1.01); filter: blur(6px); } }
+@keyframes lt-vt-out-left { to { opacity: 0; transform: translateX(-48px); filter: blur(3px); } }
+@keyframes lt-vt-out-right { to { opacity: 0; transform: translateX(48px); filter: blur(3px); } }
+@keyframes lt-vt-in-right { from { opacity: 0; transform: translateX(72px); filter: blur(5px); } }
+@keyframes lt-vt-in-left { from { opacity: 0; transform: translateX(-72px); filter: blur(5px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
+
+
+/* Sign-in flight: the Dashboard first shows only its sky (where the moon lands), then its items. */
+.lt-arriving [data-app-root] * { visibility: hidden; }
+.lt-arriving [data-app-root] .lt-keep,
+.lt-arriving [data-app-root] .lt-keep * { visibility: visible; }
+.lt-arriving [data-sky-body]:not(.lt-landed) { opacity: 0; }
+.lt-reveal [data-app-root] header,
+.lt-reveal [data-app-root] aside { animation: lt-rise .55s cubic-bezier(.2,.8,.2,1) both; }
+.lt-reveal #main > :not(.lt-keep) > * { animation: lt-rise .6s cubic-bezier(.2,.8,.2,1) both; }
+.lt-reveal #main > :not(.lt-keep) > :nth-child(2) { animation-delay: .1s; }
+.lt-reveal #main > :not(.lt-keep) > :nth-child(2) > * > * { animation: lt-rise .6s cubic-bezier(.2,.8,.2,1) both; }
+.lt-reveal #main > :not(.lt-keep) > :nth-child(2) > :nth-child(2) > * { animation-delay: .22s; }
+.lt-reveal #main > :not(.lt-keep) > :nth-child(2) > :nth-child(n+3) > * { animation-delay: .34s; }
+@keyframes lt-rise { from { opacity: 0; transform: translateY(18px) scale(.985); } }
+/* The card holding the landed moon fades in without moving; the flying moon covers it meanwhile. */
+.lt-reveal #main :has(> [data-sky-body]) { animation-name: lt-fade-only !important; }
+@keyframes lt-fade-only { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .lt-reveal [data-app-root] *, .lt-reveal #main * { animation: none !important; }
+}
+
+/* Side menu: when it opens, its items follow it in one after another. */
+.lt-rail-open nav li,
+.lt-rail-open nav > p,
+.lt-rail-open section {
+  animation: lt-rail-item .5s cubic-bezier(.2,.8,.2,1) both;
+}
+.lt-rail-open nav li:nth-child(1) { animation-delay: .08s; }
+.lt-rail-open nav li:nth-child(2) { animation-delay: .12s; }
+.lt-rail-open nav li:nth-child(3) { animation-delay: .16s; }
+.lt-rail-open nav li:nth-child(4) { animation-delay: .2s; }
+.lt-rail-open nav li:nth-child(5) { animation-delay: .24s; }
+.lt-rail-open nav li:nth-child(n+6) { animation-delay: .28s; }
+.lt-rail-open section { animation-delay: .3s; }
+@keyframes lt-rail-item { from { opacity: 0; transform: translateX(-22px); } }
+@media (prefers-reduced-motion: reduce) {
+  .lt-rail-open nav li, .lt-rail-open nav > p, .lt-rail-open section { animation: none; }
+}
+
+/* Daily Journal on phones/tablets: the pinned Save bar must not hide the footer. */
+@media (max-width: 1023.98px) {
+  .lt-has-savebar footer { padding-bottom: 6rem; }
+}
+
+/* Cycle Calculator: the night's segments grow in from bedtime, one after another. */
+.lt-seg { transform-origin: left center; animation: lt-seg 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes lt-seg { from { transform: scaleX(0); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lt-seg { animation: none; } }

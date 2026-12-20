@@ -1,7 +1,7 @@
 -- Roles and an activity log, so admins can see new activity (a coffee, a journal entry) as it arrives.
 -- Admin and user share one sign-in; the role decides whether the admin panel is shown and allowed.
 
-alter table users add column if not exists role text ...
+alter table users add column if not exists role text not null default 'user' check (role in ('user', 'admin'));
 
 -- One row per thing a user logged. `id` comes from the app (quick logs) or is 'log:<sleep log id>'
 -- for a new journal entry, so sending the same activity twice stores it once.

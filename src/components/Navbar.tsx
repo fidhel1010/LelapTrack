@@ -58,6 +58,9 @@ function dayPart(minutes: number): DayPart {
 }
 
 interface NavbarProps {
+  /** xl sidebar shown (true) or tucked away. */
+  railOpen?: boolean;
+  onToggleRail?: () => void;
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
   user: UserProfile;
@@ -65,6 +68,8 @@ interface NavbarProps {
   seenNotices: string[];
   onMarkSeen: (ids: string[]) => void;
   signedIn: boolean;
+  /** Shows the admin panel in the menu (the API checks the role again on every request). */
+  isAdmin?: boolean;
   cloudAvailable: boolean;
   onSignOut: () => void;
   onPatchUser: (patch: Partial<UserProfile>) => void;
@@ -98,10 +103,13 @@ export const Navbar: React.FC<NavbarProps> = ({
   seenNotices,
   onMarkSeen,
   signedIn,
+  isAdmin = false,
   cloudAvailable,
   onSignOut,
   onPatchUser,
   dark: darkNow,
+  railOpen = true,
+  onToggleRail,
 }) => {
   const t = useText(appText);
   const h = useText(HEADER);
@@ -203,8 +211,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <Sidebar activeTab={activeTab} onSelect={go} user={user} />
-      <header className="no-print fixed top-0 inset-x-0 z-50 night-band text-white shadow-[0_16px_36px_-18px_rgba(15,23,42,0.75)]">
+      <Sidebar activeTab={activeTab} onSelect={go} user={user} isAdmin={isAdmin} open={railOpen} />
+      <header className="lt-vt-header no-print fixed top-0 inset-x-0 z-50 night-band text-white shadow-[0_16px_36px_-18px_rgba(15,23,42,0.75)]">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="header-stars absolute inset-0 motion-safe:animate-twinkle"></div>
           <div className="absolute -top-24 left-[34%] h-44 w-80 rounded-full bg-indigo-400/25 blur-3xl motion-safe:animate-aura-drift"></div>
@@ -213,8 +221,28 @@ export const Navbar: React.FC<NavbarProps> = ({
         <span aria-hidden="true" className="beam-line pointer-events-none absolute inset-x-0 bottom-0 h-0.5"></span>
         <div className="relative h-16 sm:h-20 flex">
           {/* Logo column above the xl sidebar */}
-          <div className="hidden xl:flex w-72 shrink-0 items-center px-6 border-r border-white/10">
-            <Brand onHome={() => go('dashboard')} tone="onDark" />
+          <div
+            className={`hidden xl:flex shrink-0 items-center gap-2 pl-6 pr-3 border-r transition-[width,border-color] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none ${
+              railOpen ? 'w-72 border-white/10' : 'w-60 border-transparent'
+            }`}
+          >
+            <Brand onHome={() => go('dashboard')} tone="onDark" className="min-w-0" />
+            {onToggleRail && (
+              <button
+                type="button"
+                onClick={onToggleRail}
+                aria-expanded={railOpen}
+                aria-controls="lt-rail"
+                aria-label={lang === 'id' ? (railOpen ? 'Sembunyikan menu samping' : 'Tampilkan menu samping') : railOpen ? 'Hide side menu' : 'Show side menu'}
+                title={lang === 'id' ? (railOpen ? 'Sembunyikan menu' : 'Tampilkan menu') : railOpen ? 'Hide menu' : 'Show menu'}
+                className={`ml-auto ${iconButton} group`}
+              >
+                <Icon
+                  name={railOpen ? 'left_panel_close' : 'left_panel_open'}
+                  className="text-[20px] transition-transform duration-300 motion-safe:group-hover:scale-110"
+                />
+              </button>
+            )}
           </div>
           <div className="flex-1 min-w-0 max-w-[1440px] mx-auto px-4 md:px-8 lg:px-12 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -265,7 +293,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={() => go('jurnal-harian')}
               aria-label={h.logCta}
-              className="hidden md:inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 lg:pl-3 lg:pr-4 py-2 text-[11px] font-bold uppercase tracking-wider text-indigo-950 shadow-[0_10px_24px_-14px_rgba(255,255,255,0.7)] transition-[background-color,translate] hover:bg-indigo-50 motion-safe:hover:-translate-y-px"
+              className={`${activeTab === 'jurnal-harian' ? 'hidden' : 'hidden md:inline-flex'} items-center gap-1.5 rounded-full bg-white px-2.5 lg:pl-3 lg:pr-4 py-2 text-[11px] font-bold uppercase tracking-wider text-indigo-950 shadow-[0_10px_24px_-14px_rgba(255,255,255,0.7)] transition-[background-color,translate] hover:bg-indigo-50 motion-safe:hover:-translate-y-px`}
             >
               <Icon name="add" className="text-[18px]" />
               <span className="hidden lg:inline">{h.logCta}</span>
@@ -303,7 +331,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <Icon name="notifications" className="text-[20px]" />
                 {unseen.length > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white ring-2 ring-[#172554] text-[10px] font-bold flex items-center justify-center tabular-nums">
+                  <span className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white ring-2 ring-[#5e3470] dark:ring-[#172554] text-[10px] font-bold flex items-center justify-center tabular-nums">
                     {unseen.length}
                   </span>
                 )}
@@ -395,7 +423,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       </header>
 
       {mobileMenuOpen && (
-        <MobileDrawer activeTab={activeTab} onSelect={go} user={user} onClose={closeDrawer} quickSettings={quickSettings} />
+        <MobileDrawer activeTab={activeTab} onSelect={go} user={user} onClose={closeDrawer} quickSettings={quickSettings} isAdmin={isAdmin} />
       )}
       <MobileTabBar activeTab={activeTab} onSelect={go} />
     </>

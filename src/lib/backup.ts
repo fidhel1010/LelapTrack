@@ -32,7 +32,7 @@ const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Rebuilds an entry from untrusted JSON, or returns null if it is unusable. */
-function sanitizeEntry(raw: unknown): SleepLogEntry | null {
+export function sanitizeEntry(raw: unknown): SleepLogEntry | null {
   if (!raw || typeof raw !== 'object') return null;
   const e = raw as Record<string, any>;
   if (typeof e.date !== 'string' || !DATE_RE.test(e.date)) return null;

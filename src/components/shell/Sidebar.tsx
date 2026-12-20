@@ -48,6 +48,8 @@ const TEXT: Dict<{
   play: string;
   quick: string;
   tabbar: string;
+  adminGroup: string;
+  adminPanel: string;
 }> = {
   id: {
     menu: 'Menu',
@@ -84,6 +86,8 @@ const TEXT: Dict<{
     play: 'Putar sorotan',
     quick: 'Pengaturan cepat',
     tabbar: 'Navigasi cepat',
+    adminGroup: 'Admin',
+    adminPanel: 'Panel admin',
   },
   en: {
     menu: 'Menu',
@@ -120,6 +124,8 @@ const TEXT: Dict<{
     play: 'Play highlights',
     quick: 'Quick settings',
     tabbar: 'Quick navigation',
+    adminGroup: 'Admin',
+    adminPanel: 'Admin panel',
   },
 };
 
@@ -154,7 +160,11 @@ export const Brand: React.FC<{ onHome: () => void; className?: string; tone?: 'd
 };
 
 /** Vertical menu with a gradient pill that slides to the active item. */
-const SidebarNav: React.FC<{ activeTab: ActiveTab; onSelect: (tab: ActiveTab) => void }> = ({ activeTab, onSelect }) => {
+const SidebarNav: React.FC<{ activeTab: ActiveTab; onSelect: (tab: ActiveTab) => void; isAdmin?: boolean }> = ({
+  activeTab,
+  onSelect,
+  isAdmin,
+}) => {
   const t = useText(TEXT);
   const app = useText(appText);
   const { lang } = useLocale();
@@ -183,7 +193,7 @@ const SidebarNav: React.FC<{ activeTab: ActiveTab; onSelect: (tab: ActiveTab) =>
   }, [activeTab, lang]);
 
   return (
-    <nav aria-label={app.mainNav}>
+    <nav aria-label={app.mainNav} data-tour="nav">
       <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-200/70">{t.menu}</p>
       <div ref={wrapRef} className="relative">
         <span
@@ -223,7 +233,39 @@ const SidebarNav: React.FC<{ activeTab: ActiveTab; onSelect: (tab: ActiveTab) =>
           })}
         </ul>
       </div>
+      {isAdmin && <AdminNavItem active={activeTab === 'admin'} onSelect={() => onSelect('admin')} />}
     </nav>
+  );
+};
+
+/** Shown only to admins: the same sign-in and the same menu, plus the admin panel. */
+const AdminNavItem: React.FC<{ active: boolean; onSelect: () => void }> = ({ active, onSelect }) => {
+  const t = useText(TEXT);
+  return (
+    <div className="mt-5">
+      <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-300/90">{t.adminGroup}</p>
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-current={active ? 'page' : undefined}
+        className={`group relative w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-medium transition-colors ${
+          active
+            ? 'text-white bg-white/[0.11] ring-1 ring-white/15 shadow-[0_12px_28px_-16px_rgba(0,0,0,0.7)]'
+            : 'text-indigo-100/80 hover:text-white hover:bg-white/[0.06]'
+        }`}
+      >
+        {active && <span aria-hidden="true" className="absolute left-0 inset-y-2.5 w-1 rounded-r-full bg-amber-300"></span>}
+        <span
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
+            active ? 'bg-amber-300/15 text-amber-200' : 'bg-white/[0.06] text-amber-200/80 group-hover:text-white'
+          }`}
+        >
+          <Icon name="admin_panel_settings" filled={active} className="text-[19px]" />
+        </span>
+        <span className="flex-1 text-left">{t.adminPanel}</span>
+        {active && <Icon name="chevron_right" className="text-[18px] opacity-80" />}
+      </button>
+    </div>
   );
 };
 
@@ -368,9 +410,10 @@ const SidebarBody: React.FC<{
   user: UserProfile;
   live?: boolean;
   extra?: React.ReactNode;
-}> = ({ activeTab, onSelect, user, live = true, extra }) => (
+  isAdmin?: boolean;
+}> = ({ activeTab, onSelect, user, live = true, extra, isAdmin }) => (
   <div className="relative flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-5 flex flex-col gap-5 *:shrink-0 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.2)_transparent]">
-    <SidebarNav activeTab={activeTab} onSelect={onSelect} />
+    <SidebarNav activeTab={activeTab} onSelect={onSelect} isAdmin={isAdmin} />
     {live && <LiveCard user={user} />}
     {extra}
     <div className="mt-auto">
@@ -380,8 +423,18 @@ const SidebarBody: React.FC<{
 );
 
 /** Fixed left rail from xl up, below the header band (which carries the logo). */
-export const Sidebar: React.FC<{ activeTab: ActiveTab; onSelect: (tab: ActiveTab) => void; user: UserProfile }> = (props) => (
-  <div className="no-print hidden xl:flex fixed top-20 bottom-0 left-0 z-40 w-72 flex-col night-rail text-white border-r border-white/10 shadow-[18px_0_40px_-30px_rgba(15,23,42,0.9)]">
+export const Sidebar: React.FC<{ activeTab: ActiveTab; onSelect: (tab: ActiveTab) => void; user: UserProfile; isAdmin?: boolean; open?: boolean }> = ({
+  open = true,
+  ...props
+}) => (
+  <div
+    id="lt-rail"
+    inert={!open}
+    aria-hidden={!open || undefined}
+    className={`lt-rail no-print hidden xl:flex fixed top-20 bottom-0 left-0 z-40 w-72 flex-col night-rail text-white border-r border-white/10 transition-[translate,opacity,box-shadow] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none ${
+      open ? 'translate-x-0 opacity-100 shadow-[18px_0_40px_-30px_rgba(15,23,42,0.9)] lt-rail-open' : '-translate-x-full opacity-0 shadow-none'
+    }`}
+  >
     <div aria-hidden="true" className="rail-stars pointer-events-none absolute inset-0"></div>
     <SidebarBody {...props} live={false} />
   </div>
@@ -394,7 +447,8 @@ export const MobileDrawer: React.FC<{
   user: UserProfile;
   onClose: () => void;
   quickSettings?: React.ReactNode;
-}> = ({ activeTab, onSelect, user, onClose, quickSettings }) => {
+  isAdmin?: boolean;
+}> = ({ activeTab, onSelect, user, onClose, quickSettings, isAdmin }) => {
   const t = useText(TEXT);
   const app = useText(appText);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -432,6 +486,7 @@ export const MobileDrawer: React.FC<{
           activeTab={activeTab}
           onSelect={onSelect}
           user={user}
+          isAdmin={isAdmin}
           extra={
             quickSettings && (
               <div className="sm:hidden">
@@ -453,7 +508,8 @@ export const MobileTabBar: React.FC<{ activeTab: ActiveTab; onSelect: (tab: Acti
   return (
     <nav
       aria-label={t.tabbar}
-      className="no-print md:hidden fixed inset-x-0 bottom-0 z-40 night-band text-white border-t border-white/10 shadow-[0_-12px_30px_-18px_rgba(15,23,42,0.7)] pb-[env(safe-area-inset-bottom)]"
+      data-tour="nav"
+      className="lt-vt-tabbar no-print md:hidden fixed inset-x-0 bottom-0 z-40 night-band text-white border-t border-white/10 shadow-[0_-12px_30px_-18px_rgba(15,23,42,0.7)] pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="grid grid-cols-5 h-16">
         {NAV_IDS.map((id) => {
@@ -466,7 +522,7 @@ export const MobileTabBar: React.FC<{ activeTab: ActiveTab; onSelect: (tab: Acti
                   onClick={() => onSelect(id)}
                   aria-current={active ? 'page' : undefined}
                   aria-label={app.nav[id]}
-                  className="-mt-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-indigo-700 ring-4 ring-[#172554] shadow-[0_14px_30px_-12px_rgba(15,23,42,0.8)] transition-transform motion-safe:active:scale-95"
+                  className="-mt-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-indigo-700 ring-4 ring-[#5e3470] dark:ring-[#172554] shadow-[0_14px_30px_-12px_rgba(15,23,42,0.8)] transition-transform motion-safe:active:scale-95"
                 >
                   <Icon name="add" className="text-[30px]" />
                 </button>

@@ -1,11 +1,15 @@
 import React from 'react';
 import { appText } from '../i18n/app.ts';
-import { useText } from '../i18n/context.tsx';
+import { useLocale, useText } from '../i18n/context.tsx';
 import { Icon } from './ui.tsx';
 
-/** Night-sky footer band: closes the dark frame that the header and the sidebar rail open. */
-export const Footer: React.FC = () => {
+/**
+ * Night-sky footer band: closes the dark frame that the header and the sidebar rail open.
+ * `onAbout` adds a link to the front page (left out on the front page itself).
+ */
+export const Footer: React.FC<{ onAbout?: () => void }> = ({ onAbout }) => {
   const t = useText(appText);
+  const { lang } = useLocale();
   return (
     <footer className="no-print relative w-full overflow-hidden night-band text-white border-t border-white/10 mt-auto">
       <div aria-hidden="true" className="header-stars pointer-events-none absolute inset-0"></div>
@@ -23,6 +27,11 @@ export const Footer: React.FC = () => {
           <span>{t.footerTagline}</span>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+          {onAbout && (
+            <button type="button" onClick={onAbout} className="font-semibold text-teal-200 hover:text-white hover:underline">
+              {lang === 'id' ? 'Tentang LelapTrack' : 'About LelapTrack'}
+            </button>
+          )}
           <span className="inline-flex items-center gap-1.5">
             <Icon name="health_and_safety" className="text-[15px] text-teal-200" />
             {t.footerDisclaimer}
